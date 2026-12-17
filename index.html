@@ -3,546 +3,73 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>오늘 뭐 먹지? 도트 뽑기</title>
-<meta name="description" content="한식·일식·양식·중식… 오늘 먹을 메뉴를 도트 캡슐 뽑기로 정해보세요!">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/quiple/galmuri@latest/dist/galmuri.css">
-<style>
-  :root{--ink:#2e2233;--paper:#fff6e0;--sub:#7a6f86;--yellow:#ffd23f;--n:#b8b8c8;--r:#4a9de0;--sr:#a35de6;--ssr:#ffc83d}
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html{image-rendering:pixelated}
-  body{margin:0;min-height:100vh;color:var(--ink);font-family:"Galmuri11","Galmuri9","DotGothic16","Malgun Gothic",monospace;
-    background:conic-gradient(#ffe8b0 25%,#ffd98a 0 50%,#ffe8b0 0 75%,#ffd98a 0) 0 0/32px 32px;display:flex;justify-content:center}
-  main{width:100%;max-width:480px;padding:18px 14px 40px}
-  h1{margin:0 0 4px;text-align:center;font-size:1.5rem;line-height:1.3;text-shadow:3px 3px 0 #fff}
-  .sub{text-align:center;color:var(--sub);margin:0 0 14px;font-size:.85rem}
-  .px{background:var(--paper);border:4px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
-  .steps{display:flex;gap:8px;margin-bottom:14px}
-  .step{flex:1;padding:8px;text-align:center;font-size:.85rem;background:#fff;border:4px solid var(--ink);opacity:.55}
-  .step.on{opacity:1;background:var(--yellow);box-shadow:0 4px 0 var(--ink)}
-  .step.done{opacity:1;background:#b8f0c0}
-  .stage{display:flex;justify-content:center;padding:8px 0 0;position:relative}
-  #machine{width:288px;height:354px;image-rendering:pixelated;max-width:100%}
-  .btn{font:inherit;font-size:1.05rem;color:var(--ink);background:var(--yellow);border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink);padding:12px 16px;cursor:pointer;width:100%;margin-top:8px}
-  .btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
-  .btn:disabled{opacity:.5;cursor:default}
-  .btn.alt{background:#fff;font-size:.9rem}
-  .btn.go{background:#ff6b4a;color:#fff;text-shadow:2px 2px 0 var(--ink)}
-  .row{display:flex;gap:10px}.row .btn{margin-top:14px}
-  #controls{margin:6px 4px 0}
-  #result{margin:18px 4px 0;padding:16px;text-align:center;display:none}
-  #result.show{display:block;animation:pop .35s steps(5)}
-  @keyframes pop{0%{transform:scale(.5)}100%{transform:scale(1)}}
-  .spr{image-rendering:pixelated;display:block;margin:0 auto}
-  .big{width:128px;height:128px}
-  .tag{display:inline-block;padding:3px 10px;color:#fff;border:3px solid var(--ink);font-size:.8rem;margin-bottom:6px;text-shadow:1px 1px 0 var(--ink)}
-  .name{font-size:2rem;margin:8px 0 4px;word-break:keep-all}
-  .desc{color:var(--sub);font-size:.9rem;margin:0}
-  .lead{font-size:.9rem;color:var(--sub);margin:0}
-  #result.SSR{background:#fff3b8;animation:pop .35s steps(5),glow 1s steps(2) infinite}
-  @keyframes glow{50%{box-shadow:4px 4px 0 var(--ink),0 0 0 6px #ffc83d}}
-  .tools{display:flex;justify-content:space-between;align-items:center;margin:20px 4px 8px}
-  .link{font:inherit;font-size:.85rem;background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;padding:4px}
-  section.box{margin:12px 4px 0;padding:14px}
-  section.box h2{margin:0 0 10px;font-size:1rem}
-  #dex{display:none;grid-template-columns:repeat(4,1fr);gap:8px}
-  #dex.show{display:grid}
-  .cell{background:#fff;border:3px solid var(--ink);padding:4px 2px;text-align:center;font-size:.62rem;line-height:1.2;word-break:keep-all}
-  .cell .spr{width:48px;height:48px}
-  .cell.lock .spr{filter:brightness(0) opacity(.2)}
-  .cell.lock span{color:#bbb}
-  #top ol{margin:0;padding-left:22px;font-size:.9rem;line-height:1.8}
-  #top small{color:var(--sub)}
-  #fx{position:fixed;inset:0;pointer-events:none;z-index:9}
-  #placesBox{display:none}
-  .mockNote{background:#fff0c0;border:3px dashed var(--ink);padding:8px;font-size:.78rem;margin:0 0 10px}
-  .modes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-  .modeBtn{font:inherit;font-size:.78rem;padding:6px 8px;background:#fff;border:3px solid var(--ink);cursor:pointer}
-  .modeBtn.on{background:var(--yellow);box-shadow:0 3px 0 var(--ink)}
-  .place{background:#fff;border:3px solid var(--ink);padding:10px;margin-bottom:10px;font-size:.82rem;line-height:1.5}
-  .pHead{display:flex;gap:6px;align-items:center}
-  .rank{background:var(--ink);color:#fff;padding:0 6px;font-size:.75rem}
-  .pName{font-size:1rem;word-break:keep-all}
-  .place p{margin:2px 0}
-  .pMeta,.pAddr,.credit{color:var(--sub);font-size:.74rem}
-  .pRate{color:#d9822b}
-  .pTime{margin:6px 0;padding:6px 8px;background:#e6f6ff;border:2px solid var(--ink)}
-  .pTime b{font-size:1.15rem}
-  .pSum{font-style:italic}
-  .chips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
-  .chip{font-size:.7rem;padding:2px 6px;border:2px solid var(--ink)}
-  .chip.on{background:#b8f0c0}.chip.off{background:#eee;color:#888}
-  .rev summary{cursor:pointer;padding:3px 0}
-  .revItem{background:#fffaf0;padding:6px;margin:4px 0!important;border-left:4px solid var(--yellow)}
-  .rwhen{color:var(--sub)}
-  .linkBtn{text-align:center;text-decoration:none;display:block;font-size:.8rem;padding:8px}
-  .areaInput{font:inherit;width:100%;padding:10px;border:4px solid var(--ink);margin-top:8px}
-  .credit{margin-top:10px}
-  footer{text-align:center;color:var(--sub);font-size:.72rem;margin-top:22px}
-</style>
+<title>오늘 뭐 먹지? 메뉴 뽑기 · 근처 맛집</title>
+<meta name="description" content="고민 끝! 오늘 먹을 메뉴를 뽑고, 내 동네 맛집과 이동시간까지 한 번에 확인하세요.">
+<meta name="theme-color" content="#ff6b35">
+<meta property="og:type" content="website">
+<meta property="og:title" content="오늘 뭐 먹지? 메뉴 뽑기">
+<meta property="og:description" content="메뉴를 뽑고, 근처 맛집까지 바로 확인!">
+<meta property="og:image" content="https://pixel-food-gacha.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<header class="top">
+  <a class="brand" href="/" aria-label="오늘 뭐 먹지? 처음으로"><span>🍽️</span> 오늘 뭐 먹지?</a>
+  <button class="ghost" id="histBtn" aria-expanded="false" aria-controls="histBox">내 기록 <span id="histCnt"></span></button>
+</header>
+
 <main>
-  <h1>오늘 뭐 먹지?<br>도트 캡슐 뽑기</h1>
-  <p class="sub">테마를 뽑고, 세부 메뉴까지 뽑아보자!</p>
+  <section class="hero">
+    <p class="eyebrow">메뉴 고민 해결사</p>
+    <h1>오늘 뭐 먹지?<br><em>뽑기</em>로 정해드려요</h1>
+    <p class="heroSub">메뉴를 뽑고, 내 동네 맛집과 이동시간까지 한 번에 확인하세요.</p>
+  </section>
 
-  <div class="steps">
-    <div class="step on" id="s1">① 테마 뽑기</div>
-    <div class="step" id="s2">② 메뉴 뽑기</div>
-  </div>
+  <section class="card draw" id="draw">
+    <ol class="steps" aria-label="진행 단계">
+      <li id="st1" class="on"><b>1</b> 테마</li>
+      <li id="st2"><b>2</b> 메뉴</li>
+      <li id="st3"><b>3</b> 맛집</li>
+    </ol>
+    <div class="stage" id="stage" aria-live="polite">
+      <div class="face" id="face">
+        <div class="emoji" id="fEmoji">🍽️</div>
+        <div class="fname" id="fName">오늘의 메뉴는?</div>
+        <div class="fsub" id="fSub">버튼을 눌러 뽑아보세요</div>
+      </div>
+    </div>
+    <div class="detail" id="detail" style="display:none"></div>
+    <div class="actions" id="actions"></div>
+  </section>
 
-  <div class="px stage"><canvas id="machine" width="96" height="118"></canvas></div>
-  <div id="controls"></div>
-  <div id="result" class="px"></div>
+  <section class="card" id="placesBox" style="display:none"></section>
 
-  <div class="tools">
-    <button class="link" id="dexBtn">📖 도감 <span id="dexCnt"></span></button>
-    <button class="link" id="sndBtn">🔊 소리 ON</button>
-  </div>
-  <section class="box px" id="placesBox"></section>
-  <section class="box px" id="dexBox" style="display:none"><h2>메뉴 도감</h2><div id="dex"></div></section>
-  <section class="box px" id="top" style="display:none"><h2>🔥 다 같이 많이 뽑은 메뉴</h2><ol id="topList"></ol></section>
+  <section class="card" id="histBox" style="display:none">
+    <h2>내 기록</h2>
+    <p class="muted" id="histSum"></p>
+    <div class="dex" id="dex"></div>
+  </section>
 
-  <footer>등급 확률 · N 50% / R 30% / SR 15% / SSR 5%</footer>
+  <section class="card" id="top" style="display:none">
+    <h2>🔥 다 같이 많이 뽑은 메뉴</h2>
+    <ol class="rank" id="topList"></ol>
+  </section>
 </main>
-<canvas id="fx"></canvas>
+
+<footer>
+  <p><span id="menuCnt">여러</span>가지 메뉴 · 모든 메뉴가 같은 확률로 나와요</p>
+  <p class="tiny">칼로리·가격대는 1인분 기준 대략적인 참고값이며 가게마다 달라요.</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
 <script src="config.js"></script>
+<script src="menus.js"></script>
 <script src="places.js"></script>
-<script>
-/* ───────── 데이터 ───────── */
-const INK = '#2e2233';
-const BASE = {o:INK,w:'#fffaf0',k:'#4a4458',h:'#8a84a0',r:'#e8503a',q:'#ffd166',e:'#fff3c4',g:'#6aa84f'};
-const TPL = {
-  pot:[
-    "....w...w.......",
-    ".....w...w......",
-    "................",
-    "..oooooooooooo..",
-    ".oaabaaacaabaao.",
-    ".oabaacaaabaaao.",
-    ".oaaabaaacaabao.",
-    "ookkkkkkkkkkkkoo",
-    "okkhhkkkkkkkkkko",
-    "okkkkkkkkkkkkkko",
-    ".okkkkkkkkkkkko.",
-    "..oooooooooooo.."],
-  bowl:[
-    "....w...w.......",
-    ".....w...w......",
-    "................",
-    "....oooooooo....",
-    "..ooaabbccaaoo..",
-    ".oabbaaccaabbao.",
-    "oooooooooooooooo",
-    "orrrrrrrrrrrrrro",
-    "orrrqqrrrrrrrrro",
-    ".orrrrrrrrrrrro.",
-    "..orrrrrrrrrro..",
-    "...oorrrrrroo...",
-    "....oooooooo...."],
-  noodle:[
-    "....w...w...w...",
-    ".....w...w...w..",
-    "................",
-    "...oooooooooo...",
-    "..oabababcabdo..",
-    ".obababcababcao.",
-    ".oabababdababao.",
-    "oooooooooooooooo",
-    "orrqqrrrrrrrrrro",
-    ".orrrrrrrrrrrro.",
-    "..orrrrrrrrrro..",
-    "...oorrrrrroo...",
-    "....oooooooo...."],
-  plate:[
-    "......oooo......",
-    "....ooaabboo....",
-    "...oaabbccaao...",
-    ".oaabbaaccbbaao.",
-    "oooooooooooooooo",
-    "owwwwwwwwwwwwwwo",
-    ".owwwwwwwwwwwwo.",
-    "..oooooooooooo.."],
-  sushi:[
-    "..oooooooooooo..",
-    ".oaaaaabbaaaaao.",
-    "oaaaaaabbaaaaaao",
-    "owwwwwwbbwwwwwwo",
-    "owwwwwwbbwwwwwwo",
-    ".owwwwwbbwwwwwo.",
-    "..oooooooooooo.."],
-  burger:[
-    "....oooooooo....",
-    "..ooaaeaaeaaoo..",
-    ".oaaaaaaaaaaaao.",
-    "oooooooooooooooo",
-    "occccccccccccco.",
-    "oddddddddddddddo",
-    "obbbbbbbbbbbbbbo",
-    "oooooooooooooooo",
-    ".oaaaaaaaaaaaao.",
-    "..oooooooooooo.."],
-  pizza:[
-    "oooooooooooooooo",
-    "oaaaaaaaaaaaaaao",
-    "oaaaaaaaaaaaaaao",
-    ".obbcbbbbbbcbbo.",
-    "..obbbbbcbbbbo..",
-    "...obcbbbbcbo...",
-    "....obbbcbbo....",
-    ".....obbcbo.....",
-    "......obbo......",
-    ".......oo......."],
-  dumpling:[
-    "....oooooooo....",
-    "..oowwwwwwwwoo..",
-    ".owwwwwwwwwwwwo.",
-    "owawawawawawawwo",
-    "owwwwwwwwwwwwwwo",
-    ".owwwwwwwwwwwwo.",
-    "..oooooooooooo.."],
-  chicken:[
-    "....oooooooo....",
-    "..ooaaaabaaaoo..",
-    ".oaabaaaaaabaao.",
-    "oaaaaabaaaaaaaao",
-    "oabaaaaaaabaaaao",
-    "oaaaaaabaaaaabao",
-    ".oaabaaaaaaaaao.",
-    "..ooaaaaaaaaoo..",
-    "....ooooooo.owwo"],
-  roll:[
-    "....oooooooo....",
-    "..ookkkkkkkkoo..",
-    ".okkwwwwwwwwkko.",
-    "okkwwaawwbbwwkko",
-    "okwwaaaawwbbbwko",
-    "okwwwwccwwwwwwko",
-    "okkwwwccwwwwwkko",
-    ".okkwwwwwwwwkko.",
-    "..ookkkkkkkkoo..",
-    "....oooooooo...."]
-};
-const RARITY = {
-  N:{w:50,c:'#b8b8c8',t:'N'},
-  R:{w:30,c:'#4a9de0',t:'R'},
-  SR:{w:15,c:'#a35de6',t:'SR'},
-  SSR:{w:5,c:'#ffc83d',t:'SSR'}
-};
-const CATS = [
-  {id:'한식',   color:'#e8503a', icon:'pot'},
-  {id:'일식',   color:'#4aa3d9', icon:'sushi'},
-  {id:'양식',   color:'#f2b01e', icon:'burger'},
-  {id:'중식',   color:'#2fa36b', icon:'noodle'},
-  {id:'분식·야식', color:'#e86bb0', icon:'roll'},
-  {id:'아시안', color:'#8a5ad6', icon:'bowl'}
-];
-// [카테고리, 이름, 템플릿, 등급, 팔레트, 설명]
-const RAW = [
-  ['한식','김치찌개','pot','N',{a:'#d9482b',b:'#f2a33a',c:'#fff3c4'},'칼칼한 국물에 밥 한 공기'],
-  ['한식','된장찌개','pot','N',{a:'#b8803c',b:'#6aa84f',c:'#f3e3b0'},'구수한 엄마 손맛'],
-  ['한식','순두부찌개','pot','N',{a:'#e5532f',b:'#fff6d9',c:'#f2a33a'},'보글보글 부드러운 순두부'],
-  ['한식','비빔밥','bowl','R',{a:'#fffaf0',b:'#d9482b',c:'#6aa84f',r:'#6b6577',q:'#8a84a0'},'알록달록 나물과 고추장'],
-  ['한식','불고기','plate','R',{a:'#7a3f21',b:'#a35a2e',c:'#6aa84f'},'달콤 짭짤 불향 가득'],
-  ['한식','냉면','noodle','R',{a:'#e8d9b5',b:'#c9b48a',c:'#d9482b',d:'#6aa84f',r:'#9ec9e8',q:'#d6ecfa'},'시원~하게 한 그릇'],
-  ['한식','삼겹살','plate','SR',{a:'#f4b6b0',b:'#fff3e8',c:'#d98a7e'},'오늘은 고기 먹는 날!'],
-  ['한식','갈비찜','plate','SSR',{a:'#6e2f1b',b:'#a8532c',c:'#f2a33a'},'특별한 날의 갈비찜 대박!'],
-
-  ['일식','우동','noodle','N',{a:'#f4ecd8',b:'#e0d3b0',c:'#f2a33a',d:'#6aa84f',r:'#5a7bb5',q:'#9ab4e0'},'따끈한 가락국수'],
-  ['일식','규동','bowl','N',{a:'#fffaf0',b:'#8a4a24',c:'#f2a33a',r:'#2f4a6e',q:'#6f93c6'},'달짝지근 소고기덮밥'],
-  ['일식','라멘','noodle','R',{a:'#f0cf7a',b:'#d9a65a',c:'#fffaf0',d:'#6aa84f',r:'#2e3b55',q:'#e8503a'},'진한 돈코츠 국물'],
-  ['일식','돈카츠','plate','R',{a:'#d99a3a',b:'#f2c260',c:'#8bc34a'},'바삭바삭 두툼한 카츠'],
-  ['일식','초밥','sushi','SR',{a:'#ff8a65',b:'#fffaf0'},'신선한 생선 한 점'],
-  ['일식','오마카세','sushi','SSR',{a:'#e8403a',b:'#f6d05a'},'셰프님, 오늘 뭐 주세요?'],
-
-  ['양식','햄버거','burger','N',{a:'#e8a24a',e:'#fff3c4',c:'#7cc24a',d:'#ffd23f',b:'#6e3b22'},'육즙 팡팡 수제버거'],
-  ['양식','피자','pizza','N',{a:'#e8a24a',b:'#ffd45a',c:'#d9382b'},'치즈 늘어나는 한 조각'],
-  ['양식','샐러드','plate','N',{a:'#7cc24a',b:'#d9382b',c:'#f6d05a'},'가볍게 건강하게'],
-  ['양식','파스타','noodle','R',{a:'#f2d27a',b:'#e0b24a',c:'#d9382b',d:'#6aa84f',r:'#e8e8f0',q:'#ffffff'},'돌돌 말아 한 입'],
-  ['양식','리조또','bowl','R',{a:'#f6e7b4',b:'#f2a33a',c:'#6aa84f',r:'#c9d5e0',q:'#ffffff'},'크리미한 쌀 요리'],
-  ['양식','스테이크','plate','SR',{a:'#8a3a2a',b:'#b5523a',c:'#6aa84f'},'미디엄 레어로 굽자'],
-
-  ['중식','짜장면','noodle','N',{a:'#3a2a22',b:'#5a4032',c:'#7cc24a',d:'#7cc24a',r:'#f0e6d0',q:'#d9382b'},'춘장 듬뿍 국민 메뉴'],
-  ['중식','짬뽕','noodle','N',{a:'#e8402a',b:'#f2a33a',c:'#6aa84f',d:'#ffd9a0',r:'#d9382b',q:'#ffd23f'},'불맛 가득 얼큰 국물'],
-  ['중식','볶음밥','bowl','N',{a:'#f2d27a',b:'#e8a24a',c:'#6aa84f',r:'#d9382b',q:'#ffd23f'},'고슬고슬 불맛 볶음밥'],
-  ['중식','군만두','dumpling','N',{w:'#f0c878',a:'#b86e28'},'바삭한 겉, 촉촉한 속'],
-  ['중식','탕수육','plate','R',{a:'#f2b84a',b:'#e8902a',c:'#d9382b'},'부먹? 찍먹? 그것이 문제로다'],
-  ['중식','마라탕','pot','SR',{a:'#c4281c',b:'#6aa84f',c:'#f2a33a'},'얼얼하고 중독적인 맛'],
-  ['중식','북경오리','plate','SSR',{a:'#9a4a1c',b:'#c97a30',c:'#fffaf0'},'바삭한 껍질에 싸 먹는 대박 메뉴'],
-
-  ['분식·야식','떡볶이','bowl','N',{a:'#e8402a',b:'#fff3c4',c:'#f2a33a',r:'#fffaf0',q:'#d6c9b0'},'매콤달콤 국민 간식'],
-  ['분식·야식','김밥','roll','N',{k:'#1f3a2a',w:'#fffaf0',a:'#f2a33a',b:'#d9382b',c:'#6aa84f'},'돌돌 말린 든든함'],
-  ['분식·야식','라면','noodle','N',{a:'#f2cf6a',b:'#e0b24a',c:'#fff3c4',d:'#d9382b',r:'#d9382b',q:'#ffd23f'},'역시 라면엔 계란 풀기'],
-  ['분식·야식','튀김','plate','N',{a:'#f2b84a',b:'#e8902a',c:'#7cc24a'},'떡볶이 국물에 콕'],
-  ['분식·야식','순대','plate','R',{a:'#4a2a30',b:'#6a3a40',c:'#c9a0a0'},'간 · 허파 어떤 걸로?'],
-  ['분식·야식','치킨','chicken','SR',{a:'#e8902a',b:'#f6c260',w:'#fffaf0'},'치킨은 진리, 맥주는 선택'],
-
-  ['아시안','카레','bowl','N',{a:'#d99a2a',b:'#8a5a1c',c:'#e8803a',r:'#6e4a8a',q:'#b58ad6'},'향신료 가득 따끈한 카레'],
-  ['아시안','쌀국수','noodle','R',{a:'#f6efe0',b:'#e6dcc4',c:'#7cc24a',d:'#8a4a24',r:'#7a8aa0',q:'#c8d4e0'},'깔끔한 육수의 베트남 국수'],
-  ['아시안','팟타이','plate','R',{a:'#e8a24a',b:'#d9382b',c:'#7cc24a'},'새콤달콤 태국식 볶음면'],
-  ['아시안','나시고렝','bowl','R',{a:'#c8742a',b:'#f6d05a',c:'#d9382b',r:'#2fa36b',q:'#8be0b4'},'인도네시아식 볶음밥'],
-  ['아시안','딤섬','dumpling','R',{w:'#fff0e0',a:'#f0b0a0'},'찜기에서 막 나온 한 입'],
-  ['아시안','똠얌꿍','pot','SR',{a:'#e8602a',b:'#ffb0a0',c:'#7cc24a'},'새우 가득 새콤 매콤']
-];
-const DISHES = RAW.map(([cat,name,t,rar,p,desc]) => ({cat,name,t,rar,p,desc}));
-
-/* ───────── 도트 스프라이트 ───────── */
-function makeSprite(d, cls){
-  const rows = TPL[d.t], pal = Object.assign({}, BASE, d.p || {});
-  const w = Math.max(...rows.map(r => r.length)), h = rows.length;
-  const ox = Math.floor((16-w)/2), oy = Math.min(16-h, Math.floor((16-h)/2)+1);
-  const c = document.createElement('canvas'); c.width = c.height = 16; c.className = 'spr ' + (cls||'');
-  const x = c.getContext('2d');
-  rows.forEach((row,y) => [...row].forEach((ch,i) => {
-    if (ch === '.' ) return;
-    x.fillStyle = pal[ch] || '#f0f'; x.fillRect(ox+i, oy+y, 1, 1);
-  }));
-  return c;
-}
-const catIcon = cat => makeSprite({t:cat.icon, p:{a:cat.color,b:'#fff3c4',c:'#ffd166',r:cat.color,q:'#fff'}}, 'big');
-
-/* ───────── 저장 · 소리 ───────── */
-let save = {got:{}, sound:true};
-try { Object.assign(save, JSON.parse(localStorage.getItem('pixelGacha')||'{}')); } catch(e){}
-const persist = () => { try{ localStorage.setItem('pixelGacha', JSON.stringify(save)); }catch(e){} };
-let AC;
-function beep(f, d=.08, when=0, type='square', v=.04){
-  if (!save.sound) return;
-  try{
-    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
-    const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + when;
-    o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t);
-    g.gain.exponentialRampToValueAtTime(.001, t+d);
-    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+d);
-  }catch(e){}
-}
-const jingle = r => ({N:[523,659],R:[523,659,784],SR:[523,659,784,1047],SSR:[523,659,784,1047,1319,1568]}[r]||[523]).forEach((f,i)=>beep(f,.14,i*.09));
-
-/* ───────── 뽑기 머신 (캔버스) ───────── */
-const M = document.getElementById('machine'), mc = M.getContext('2d');
-const R = (x,y,w,h,c) => { mc.fillStyle = c; mc.fillRect(Math.round(x),Math.round(y),w,h); };
-function shade(hex, a){
-  const n = parseInt(hex.slice(1),16);
-  const f = v => Math.max(0, Math.min(255, Math.round(v + a*(a<0?v:255-v))));
-  return '#' + [(n>>16)&255,(n>>8)&255,n&255].map(f).map(v=>v.toString(16).padStart(2,'0')).join('');
-}
-function disc(cx,cy,r,fill,edge,half){
-  for (let y=-r; y<=r; y++) for (let x=-r; x<=r; x++){
-    const d = Math.hypot(x,y); if (d > r) continue;
-    mc.fillStyle = d > r-1.3 ? edge : (half ? half(x,y) : fill);
-    mc.fillRect(cx+x, cy+y, 1, 1);
-  }
-}
-const CAPCOL = ['#ff6b8b','#ffd23f','#4aa3d9','#4cd08a','#ff9a3c','#a35de6'];
-const caps = [];
-for (let i=0, tries=0; i<12 && tries<500; tries++){
-  const x = 24 + Math.random()*48, y = 30 + Math.random()*30;
-  if (Math.hypot(x-48, y-38) < 22) { caps.push({x,y,c:CAPCOL[i%6],ph:Math.random()*6}); i++; }
-}
-const capsule = (cx,cy,c,r=4) => disc(Math.round(cx),Math.round(cy),r,c,INK,(x,y)=> y<0 ? c : '#fffaf0');
-
-let machineColor = '#e8503a', activeCat = -1, capColor = '#ffd23f';
-let anim = {phase:'idle', t0:0, onDone:null};
-
-function drawMachine(now){
-  const t = now/1000, el = now - anim.t0;
-  mc.clearRect(0,0,96,118);
-  const spin = anim.phase === 'spin';
-  const sx = spin ? (Math.floor(now/45)%2 ? 1 : -1) : 0;
-  mc.save(); mc.translate(sx,0);
-  // 그림자
-  R(10,111,76,3,'rgba(46,34,51,.18)');
-  // 돔
-  disc(48,36,30,'#d6eefa',INK);
-  caps.forEach(c => {
-    const j = spin ? (Math.random()*6-3) : Math.sin(t*2+c.ph)*.8;
-    const k = spin ? (Math.random()*6-3) : Math.cos(t*1.7+c.ph)*.6;
-    capsule(c.x+j, c.y+k, c.c);
-  });
-  R(26,16,3,10,'rgba(255,255,255,.75)'); R(30,12,8,2,'rgba(255,255,255,.75)');
-  // 몸통
-  R(12,62,72,42,INK); R(14,64,68,38,machineColor);
-  R(14,64,68,4,shade(machineColor,.35)); R(14,96,68,6,shade(machineColor,-.25));
-  R(10,60,76,5,INK); R(12,61,72,2,shade(machineColor,.5));
-  R(16,104,12,5,INK); R(68,104,12,5,INK);
-  // 카테고리 표시판
-  R(20,69,56,13,INK); R(22,71,52,9,'#fff6e0');
-  CATS.forEach((c,i) => {
-    const on = activeCat === i;
-    R(24+i*8.5, on?72:73, 6, on?7:5, on ? c.color : shade(c.color,.45));
-    if (on) R(24+i*8.5, 72, 6, 1, INK);
-  });
-  // 크랭크
-  const ang = spin ? el/110 : 0.6;
-  disc(48,87,8,'#f4efe6',INK);
-  for (let s=0; s<=6; s++) R(48+Math.cos(ang)*s*.9, 87+Math.sin(ang)*s*.9, 2, 2, '#9a93a8');
-  R(48+Math.cos(ang)*6.5-1, 87+Math.sin(ang)*6.5-1, 4, 4, '#ffd23f');
-  R(47,86,2,2,INK);
-  // 배출구
-  R(34,93,28,10,INK); R(36,95,24,8,'#15101a');
-  // 캡슐 낙하
-  if (anim.phase === 'drop' || anim.phase === 'wiggle'){
-    let y = 99, rx = 0;
-    if (anim.phase === 'drop'){
-      const p = Math.min(1, el/650);
-      y = 99 + (p<1 ? 11*p*p : 11) + 0; // 바닥까지
-      if (p>.8) y -= Math.sin((p-.8)*Math.PI*5)*2;
-    } else { y = 110; rx = Math.sin(el/55)*1.5; }
-    // 몸통 앞에 그리기 위해 클립 해제 후 덧그림
-    capsule(48+rx, Math.round(y)-(anim.phase==='wiggle'?0:0), capColor, 5);
-  }
-  mc.restore();
-}
-
-function loop(now){
-  const el = now - anim.t0;
-  if (anim.phase === 'spin' && el > 1400){ anim = {phase:'drop', t0:now, onDone:anim.onDone}; beep(300,.12,0,'triangle'); }
-  else if (anim.phase === 'drop' && el > 750){ anim = {phase:'wiggle', t0:now, onDone:anim.onDone}; beep(180,.06); beep(260,.06,.1); }
-  else if (anim.phase === 'wiggle' && el > 650){ const f = anim.onDone; anim = {phase:'idle', t0:now}; f && f(); }
-  drawMachine(now);
-  requestAnimationFrame(loop);
-}
-requestAnimationFrame(loop);
-
-let tick;
-function startAnim(color, done){
-  capColor = color; anim = {phase:'spin', t0:performance.now(), onDone:done};
-  clearInterval(tick); let n = 0;
-  tick = setInterval(() => { beep(220+Math.random()*180,.05,0,'square',.025); if (++n > 14) clearInterval(tick); }, 95);
-}
-
-/* ───────── 게임 로직 ───────── */
-const $ = id => document.getElementById(id);
-const resultEl = $('result'), ctrlEl = $('controls');
-let stage = 'cat', busy = false, catIdx = -1, lastDish = null;
-
-function pickWeighted(list){
-  const tot = list.reduce((s,d)=>s+RARITY[d.rar].w,0); let r = Math.random()*tot;
-  for (const d of list){ r -= RARITY[d.rar].w; if (r <= 0) return d; }
-  return list[list.length-1];
-}
-function setSteps(){
-  $('s1').className = 'step ' + (stage==='cat' ? 'on' : 'done');
-  $('s2').className = 'step ' + (stage==='dish' ? 'on' : '');
-}
-function setControls(items){
-  ctrlEl.innerHTML = '';
-  let row = null;
-  items.forEach(i => {
-    const b = document.createElement('button'); b.className = 'btn ' + (i.cls||''); b.textContent = i.text; b.disabled = busy; b.onclick = i.fn;
-    if (i.half){ if (!row){ row = document.createElement('div'); row.className = 'row'; ctrlEl.appendChild(row); } row.appendChild(b); }
-    else ctrlEl.appendChild(b);
-  });
-}
-function showResult(html, cls){ resultEl.className = 'px show ' + (cls||''); resultEl.innerHTML = ''; resultEl.append(...html); }
-const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt!=null) e.textContent = txt; return e; };
-
-function idle(){
-  busy = false; stage = 'cat'; catIdx = -1; activeCat = -1; machineColor = '#e8503a'; lastDish = null;
-  resultEl.className = 'px'; resultEl.innerHTML = '';
-  setSteps();
-  setControls([{text:'🎰 테마 뽑기!', cls:'go', fn:pullCat}]);
-}
-function pullCat(){
-  if (busy) return; busy = true; resultEl.className = 'px'; setControls([{text:'뽑는 중…', fn(){}}]);
-  const idx = Math.floor(Math.random()*CATS.length), cat = CATS[idx];
-  startAnim(cat.color, () => {
-    busy = false; catIdx = idx; activeCat = idx; machineColor = cat.color; stage = 'dish'; setSteps();
-    jingle('R'); burst(cat.color, 30);
-    const tag = el('span','tag',cat.id); tag.style.background = cat.color;
-    showResult([el('p','lead','오늘의 테마는…'), catIcon(cat), tag, el('div','name',cat.id+'!'), el('p','desc','이제 세부 메뉴를 뽑아볼까?')]);
-    setControls([
-      {text:'🍴 세부 메뉴 뽑기!', cls:'go', fn:pullDish},
-      {text:'테마 다시 뽑기', cls:'alt', fn:()=>{ stage='cat'; setSteps(); pullCat(); }}
-    ]);
-  });
-}
-function pullDish(){
-  if (busy) return; busy = true; resultEl.className = 'px'; setControls([{text:'뽑는 중…', fn(){}}]);
-  const cat = CATS[catIdx], d = pickWeighted(DISHES.filter(x => x.cat === cat.id));
-  startAnim(RARITY[d.rar].c, () => {
-    busy = false; lastDish = d; jingle(d.rar);
-    if (d.rar==='SR' || d.rar==='SSR') burst(RARITY[d.rar].c, d.rar==='SSR' ? 120 : 60);
-    save.got[d.name] = (save.got[d.name]||0) + 1; persist(); renderDex(); record(d);
-    const tag = el('span','tag', d.rar + ' · ' + d.cat); tag.style.background = RARITY[d.rar].c;
-    const sp = makeSprite(d, 'big');
-    showResult([el('p','lead','오늘의 메뉴는…'), sp, tag, el('div','name',d.name+'!'), el('p','desc',d.desc)], d.rar);
-    setControls([
-      {text:'✅ 이걸로 먹자!', cls:'go', fn:decide},
-      {text:'같은 테마로 다시', cls:'alt', half:true, fn:pullDish},
-      {text:'처음부터', cls:'alt', half:true, fn:idle}
-    ]);
-  });
-}
-function decide(){
-  burst('#ffd23f', 80); jingle('SR');
-  const note = el('p','lead','맛있게 드세요! 😋'); note.style.marginTop = '10px';
-  resultEl.appendChild(note);
-  setControls([
-    {text:'📍 근처 맛집 찾기', cls:'go', fn:()=>findPlaces(lastDish)},
-    {text:'🎰 한 번 더 뽑기', cls:'alt', fn:()=>{ $('placesBox').style.display='none'; idle(); }}
-  ]);
-}
-idle();
-
-/* ───────── 도감 ───────── */
-function renderDex(){
-  const dex = $('dex'); dex.innerHTML = '';
-  DISHES.forEach(d => {
-    const got = save.got[d.name], c = el('div','cell'+(got?'':' lock'));
-    c.append(makeSprite(d), el('span','', got ? d.name : '???'));
-    c.style.borderColor = got ? RARITY[d.rar].c : INK;
-    dex.appendChild(c);
-  });
-  $('dexCnt').textContent = `(${Object.keys(save.got).length}/${DISHES.length})`;
-}
-renderDex();
-$('dexBtn').onclick = () => {
-  const box = $('dexBox'), on = box.style.display === 'none';
-  box.style.display = on ? 'block' : 'none'; $('dex').classList.toggle('show', on);
-};
-const sndLabel = () => $('sndBtn').textContent = save.sound ? '🔊 소리 ON' : '🔇 소리 OFF';
-$('sndBtn').onclick = () => { save.sound = !save.sound; persist(); sndLabel(); beep(660,.08); };
-sndLabel();
-
-/* ───────── 파티클 ───────── */
-const fx = $('fx'), fc = fx.getContext('2d'); let parts = [], fxOn = false;
-function fit(){ fx.width = innerWidth/4|0; fx.height = innerHeight/4|0; fx.style.width='100%'; fx.style.height='100%'; fx.style.imageRendering='pixelated'; }
-fit(); addEventListener('resize', fit);
-function burst(color, n){
-  const cx = fx.width/2, cy = fx.height*.45;
-  for (let i=0;i<n;i++) parts.push({x:cx,y:cy,vx:(Math.random()-.5)*5,vy:-Math.random()*4-1,c:Math.random()<.5?color:['#fff','#ffd23f','#ff6b8b','#4aa3d9'][i%4],l:50+Math.random()*30});
-  if (!fxOn){ fxOn = true; requestAnimationFrame(fxLoop); }
-}
-function fxLoop(){
-  fc.clearRect(0,0,fx.width,fx.height);
-  parts = parts.filter(p => p.l-- > 0);
-  parts.forEach(p => { p.x+=p.vx; p.y+=p.vy; p.vy+=.18; fc.fillStyle=p.c; fc.fillRect(p.x|0,p.y|0,2,2); });
-  if (parts.length) requestAnimationFrame(fxLoop); else fxOn = false;
-}
-
-/* ───────── Supabase (선택) ───────── */
-const CFG = window.APP_CONFIG || {};
-const sb = (path, opt={}) => fetch(CFG.SUPABASE_URL + '/rest/v1/' + path, Object.assign({
-  headers:{apikey:CFG.SUPABASE_ANON_KEY, Authorization:'Bearer '+CFG.SUPABASE_ANON_KEY, 'Content-Type':'application/json'}}, opt));
-async function record(d){
-  if (!CFG.SUPABASE_URL) return;
-  try{
-    await sb('pulls', {method:'POST', headers:{apikey:CFG.SUPABASE_ANON_KEY, Authorization:'Bearer '+CFG.SUPABASE_ANON_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
-      body:JSON.stringify({category:d.cat, dish:d.name, rarity:d.rar})});
-    loadTop();
-  }catch(e){}
-}
-async function loadTop(){
-  if (!CFG.SUPABASE_URL) return;
-  try{
-    const rows = await (await sb('dish_counts?select=category,dish,cnt&order=cnt.desc&limit=5')).json();
-    if (!Array.isArray(rows) || !rows.length) return;
-    $('topList').innerHTML = '';
-    rows.forEach(r => { const li = el('li','', r.dish + ' '); li.append(el('small','', `${r.category} · ${r.cnt}회`)); $('topList').appendChild(li); });
-    $('top').style.display = 'block';
-  }catch(e){}
-}
-loadTop();
-</script>
+<script src="app.js"></script>
 </body>
 </html>

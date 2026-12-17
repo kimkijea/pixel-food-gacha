@@ -1,10 +1,16 @@
-# 오늘 뭐 먹지? 도트 캡슐 뽑기
+# 오늘 뭐 먹지? 메뉴 뽑기
 
-한식·일식·양식·중식·분식·아시안 중 테마를 뽑고, 세부 메뉴까지 뽑는 도트(픽셀아트) 뽑기 게임입니다.
-정적 사이트(HTML/JS)라서 빌드 없이 `index.html`만 열면 동작합니다.
+테마를 뽑고 세부 메뉴를 뽑은 뒤, 내 동네 맛집과 이동시간까지 확인하는 서비스입니다.
+정적 사이트(HTML/JS) + Vercel 서버 함수(`api/`) 구조이고, 빌드 과정은 없습니다.
 
-- 도감(localStorage), 등급(N/R/SR/SSR), 효과음
-- Supabase 연결 시 "다 같이 많이 뽑은 메뉴" 집계 표시 (`config.js`에 URL/anon key 입력, 스키마는 `supabase/migrations`)
+- 메뉴 54가지, 모든 메뉴가 같은 확률로 나옵니다(테마는 메뉴 수에 비례해 뽑습니다).
+- 메뉴별 대략적인 칼로리·가격대·어울리는 상황
+- 공유: 링크 공유(`/?m=메뉴이름`), 카드 이미지 저장/공유
+- 내 기록(localStorage): 뽑은 횟수와 수집 현황. 이전 도트 버전의 기록도 이어받습니다.
+- Supabase 연결 시 "다 같이 많이 뽑은 메뉴" 집계 표시 (`config.js`에 URL/anon key 입력, 스키마는 `supabase/migrations`).
+  `pulls.rarity` 컬럼은 이전 등급제의 흔적이라 항상 'N'으로 기록합니다.
+
+파일: `index.html` · `styles.css` · `app.js`(뽑기·공유·기록) · `menus.js`(메뉴 데이터) · `places.js`(맛집 화면)
 
 ## 근처 맛집 찾기 (Google Places + Routes)
 
