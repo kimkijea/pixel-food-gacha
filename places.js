@@ -27,47 +27,42 @@ function fmtDist(km){ return km < 1 ? Math.round(km*100)*10 + 'm' : km.toFixed(1
 function won(n){ return n == null ? '' : n === 0 ? '무료' : '₩'.repeat(n); }
 function stars(r){ return '★'.repeat(Math.round(r)) + '☆'.repeat(5-Math.round(r)); }
 
-function getPosition(){
-  return new Promise((resolve, reject) => {
-    if (!navigator.geolocation) return reject(new Error('unsupported'));
-    navigator.geolocation.getCurrentPosition(
-      p => resolve({lat:p.coords.latitude, lng:p.coords.longitude}), reject,
-      {enableHighAccuracy:false, timeout:10000, maximumAge:60000});
-  });
-}
+const AREA_KEY = 'pixelFoodArea';
+const QUICK_AREAS = ['강남역','홍대입구','서울역','잠실','판교역','수원역','해운대','서면','동성로','대전역'];
+const savedArea = () => { try { return localStorage.getItem(AREA_KEY) || ''; } catch(e){ return ''; } };
 
 async function findPlaces(dish, opt={}){
+  placeState.dish = dish; placeState.routes = {};
+  const area = (opt.area || '').trim();
+  if (!area) return askArea(dish, '어느 동네에서 먹을까요? 역 이름이나 동네를 골라 주세요.');
+  try { localStorage.setItem(AREA_KEY, area); } catch(e){}
+
   const box = $('placesBox');
   box.style.display = 'block'; box.innerHTML = '';
-  box.append(el('h2','',`📍 ${dish.name} 맛집 찾는 중…`));
+  box.append(el('h2','',`📍 ${area} 근처 ${dish.name} 맛집 찾는 중…`));
   box.scrollIntoView({behavior:'smooth', block:'start'});
-  placeState.dish = dish; placeState.routes = {};
-
-  let q = 'q=' + encodeURIComponent(dish.name);
-  if (opt.area) q += '&area=' + encodeURIComponent(opt.area);
-  else {
-    try { const pos = await getPosition(); q += `&lat=${pos.lat}&lng=${pos.lng}`; }
-    catch(e){ return askArea(dish, '위치 권한을 받지 못했어요. 동네 이름을 입력해 주세요.'); }
-  }
   try {
-    const r = await fetch('/api/places?' + q), data = await r.json();
+    const r = await fetch('/api/places?q=' + encodeURIComponent(dish.name) + '&area=' + encodeURIComponent(area)), data = await r.json();
     if (!r.ok) return askArea(dish, data.error || '맛집을 찾지 못했어요.');
-    placeState.data = data; renderPlaces(); loadRoutes();
+    data.area = area; placeState.data = data; renderPlaces(); loadRoutes();
   } catch(e){ askArea(dish, '서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.'); }
 }
 
 function askArea(dish, msg){
-  const box = $('placesBox'); box.innerHTML = '';
-  const input = el('input','areaInput'); input.placeholder = '예: 강남역, 홍대입구'; input.maxLength = 40;
-  const go = el('button','btn go','🔍 이 동네에서 찾기'); go.onclick = () => input.value.trim() && findPlaces(dish, {area:input.value.trim()});
+  const box = $('placesBox'); box.style.display = 'block'; box.innerHTML = '';
+  const input = el('input','areaInput'); input.placeholder = '예: 강남역, 홍대입구, 해운대'; input.maxLength = 40; input.value = savedArea();
+  const go = el('button','btn go','🔍 이 동네에서 찾기'); go.onclick = () => findPlaces(dish, {area:input.value});
   input.onkeydown = e => { if (e.key === 'Enter') go.click(); };
-  box.append(el('h2','','📍 ' + dish.name + ' 맛집'), el('p','lead',msg), input, go);
+  const quick = el('div','modes');
+  QUICK_AREAS.forEach(a => { const b = el('button','modeBtn', a); b.onclick = () => findPlaces(dish, {area:a}); quick.appendChild(b); });
+  box.append(el('h2','','📍 ' + dish.name + ' 맛집'), el('p','lead',msg), quick, input, go);
+  box.scrollIntoView({behavior:'smooth', block:'start'});
 }
 
 function renderPlaces(){
   const {data} = placeState, box = $('placesBox'); box.innerHTML = '';
-  box.append(el('h2','',`📍 ${data.query} 맛집 추천`));
-  if (data.mock) box.append(el('p','mockNote','⚠️ 샘플 데이터예요. 지도 API 키를 연결하면 실제 가게가 나옵니다.'));
+  box.append(el('h2','',`📍 ${data.area || ''} 근처 ${data.query} 맛집`));
+  if (data.mock) box.append(el('p','mockNote','⚠️ 샘플 데이터예요. 지도 API 키를 연결하면 입력한 동네의 실제 가게가 나옵니다.'));
 
   const tabs = el('div','modes');
   MODES.forEach(m => {
@@ -80,8 +75,8 @@ function renderPlaces(){
   if (!data.places.length) box.append(el('p','lead','근처에서 찾지 못했어요. 다른 동네로 찾아볼까요?'));
   data.places.forEach((p, i) => box.append(placeCard(p, i)));
 
-  const again = el('button','btn alt','🔄 다른 동네에서 찾기'); again.onclick = () => askArea(placeState.dish, '동네 이름을 입력해 주세요.');
-  box.append(again, el('p','credit','리뷰·별점·편의 정보 © Google Maps. 영업 정보는 방문 전에 확인해 주세요. 이동시간은 도보·자전거·대중교통은 경로 기준(불가 시 추정), 씽씽이·자차는 대부분 추정입니다.'));
+  const again = el('button','btn alt','🔄 다른 동네에서 찾기'); again.onclick = () => askArea(placeState.dish, '다른 동네를 골라 주세요.');
+  box.append(again, el('p','credit','리뷰·별점·편의 정보 © Google Maps. 영업 정보는 방문 전에 확인해 주세요. 이동시간은 선택한 동네 중심에서 출발 기준이며, 도보·자전거·대중교통은 경로 기준(불가 시 추정), 씽씽이·자차는 대부분 추정입니다.'));
 }
 
 function timeInfo(p){
