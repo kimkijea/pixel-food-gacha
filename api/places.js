@@ -1,6 +1,7 @@
 // GET /api/places?q=김치찌개&lat=37.5&lng=127.0  (또는 area=강남역)
 // GOOGLE_MAPS_API_KEY 환경변수가 없으면 샘플 데이터를 돌려준다.
 const { mockPlaces } = require('./_lib/mock');
+const { guard, cacheGet, cacheSet } = require('./_lib/guard');
 
 const SEOUL = { lat: 37.5665, lng: 126.978 };
 const FIELDS = [
@@ -63,6 +64,7 @@ function normalize(p) {
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
+  if (!guard(req, res, 'places', 15)) return;
   const q = String(req.query.q || '').trim().slice(0, 30);
   const area = String(req.query.area || '').trim().slice(0, 40);
   let lat = num(req.query.lat), lng = num(req.query.lng);
@@ -74,6 +76,10 @@ module.exports = async (req, res) => {
       if (!validCoord(lat, lng)) ({ lat, lng } = SEOUL);
       return res.status(200).json({ mock: true, origin: { lat, lng }, query: q, places: mockPlaces(q, lat, lng) });
     }
+
+    const ck = 'p:' + q + '|' + area + '|' + (lat !== null ? lat.toFixed(3) + ',' + lng.toFixed(3) : '');
+    const hit = cacheGet(ck);
+    if (hit) return res.status(200).json(hit);
 
     if (!validCoord(lat, lng)) {
       if (!area) return res.status(400).json({ error: '위치(lat,lng) 또는 지역(area)이 필요합니다.' });
@@ -92,7 +98,9 @@ module.exports = async (req, res) => {
       .filter(p => p.rating && p.lat != null)
       .sort((a, b) => b.rating * Math.log10(b.ratingCount + 10) - a.rating * Math.log10(a.ratingCount + 10))
       .slice(0, 5);
-    res.status(200).json({ mock: false, origin: { lat, lng }, query: q, places });
+    const out = { mock: false, origin: { lat, lng }, query: q, places };
+    cacheSet(ck, out, 10 * 60 * 1000);
+    res.status(200).json(out);
   } catch (e) {
     res.status(502).json({ error: '맛집 정보를 불러오지 못했어요.' });
   }
