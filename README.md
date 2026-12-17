@@ -10,7 +10,9 @@
 - Supabase 연결 시 "다 같이 많이 뽑은 메뉴" 집계 표시 (`config.js`에 URL/anon key 입력, 스키마는 `supabase/migrations`).
   `pulls.rarity` 컬럼은 이전 등급제의 흔적이라 항상 'N'으로 기록합니다.
 
-파일: `index.html` · `styles.css` · `app.js`(뽑기·공유·기록) · `menus.js`(메뉴 데이터) · `places.js`(맛집 화면)
+파일: `index.html` · `styles.css` · `app.js`(뽑기·공유·기록) · `menus.js`(메뉴 데이터) · `art.js`(메뉴 일러스트, SVG를 코드로 그림) · `places.js`(맛집 링크 화면)
+
+일러스트: `art.js` 의 `SPEC` 에 메뉴별 그림 설정이 있고, 새 메뉴를 `menus.js` 에 추가하면 `SPEC` 에도 같은 이름으로 추가해야 그림이 나옵니다(없으면 이모지로 대체).
 
 ## 맛집 찾기 (지도앱 링크)
 

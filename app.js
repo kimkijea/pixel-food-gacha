@@ -39,9 +39,12 @@ function setSteps(){
     li.querySelector('b').textContent = done ? '✓' : n;
   });
 }
+// 메뉴는 art.js 의 일러스트(SVG), 테마·기본 화면은 이모지를 보여준다.
+const icon = d => Art.has(d.name) ? Art.svg(d.name) : d.emoji;
 function face(emoji, name, sub, cls){
   const f = $('face'); f.className = 'face ' + (cls || '');
-  $('fEmoji').textContent = emoji; $('fName').textContent = name;
+  const ic = $('fEmoji'); if (emoji.startsWith('<svg')) ic.innerHTML = emoji; else ic.textContent = emoji;
+  $('fName').textContent = name;
   const s = $('fSub'); s.textContent = ''; if (sub instanceof Node) s.append(sub); else s.textContent = sub || '';
 }
 function setActions(items){
@@ -107,7 +110,7 @@ async function pullDish(cat, anyTheme = false){
   state.cat = cat;
   const own = DISHES.filter(d => d.cat === cat.id), dish = pickOne(own);
   const pool = anyTheme ? DISHES : own;   // 바로 뽑기는 전체 메뉴가 휙휙 지나가다 멈춘다
-  await roll(pool, (d, spin) => { setAccent(spin ? catOf(d.cat) : cat); face(d.emoji, d.name, '', spin ? 'spin' : ''); }, dish);
+  await roll(pool, (d, spin) => { setAccent(spin ? catOf(d.cat) : cat); face(icon(d), d.name, '', spin ? 'spin' : ''); }, dish);
   state.busy = false;
   showDish(dish, {fresh:true});
 }
@@ -118,7 +121,7 @@ function showDish(d, opt = {}){
   state.step = 'dish'; state.dish = d; state.cat = catOf(d.cat); state.shared = !!opt.shared;
   setAccent(state.cat); setSteps();
   const sub = document.createElement('span'); sub.append(catTag(d), document.createElement('br'), document.createTextNode(d.desc));
-  face(d.emoji, d.name, sub, 'land');
+  face(icon(d), d.name, sub, 'land');
 
   const det = $('detail'); det.innerHTML = ''; det.style.display = 'block';
   if (opt.shared) det.append(el('div','shared','👋 친구가 뽑은 메뉴예요'));
@@ -156,7 +159,7 @@ async function shareDish(d){
   catch(e){ prompt('이 링크를 복사해서 공유하세요', data.url); }
 }
 
-function drawCard(d){
+async function drawCard(d){
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
   const x = c.getContext('2d'), cat = catOf(d.cat);
   const g = x.createLinearGradient(0, 0, 0, 1350); g.addColorStop(0, cat.soft); g.addColorStop(1, '#ffffff');
@@ -165,7 +168,10 @@ function drawCard(d){
   x.textAlign = 'center'; x.textBaseline = 'alphabetic';
   const font = 'Pretendard Variable, Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
   x.fillStyle = '#6b6258'; x.font = `600 44px ${font}`; x.fillText('오늘의 메뉴는', 540, 190);
-  x.font = '380px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.fillStyle = '#000'; x.fillText(d.emoji, 540, 600);
+  if (Art.has(d.name)) {
+    const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(Art.svg(d.name));
+    try { await img.decode(); x.drawImage(img, 300, 210, 480, 480); } catch(e){}
+  } else { x.font = '380px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.fillStyle = '#000'; x.fillText(d.emoji, 540, 600); }
   x.fillStyle = '#1f1b16'; x.font = `800 150px ${font}`; x.fillText(d.name, 540, 840);
   x.fillStyle = cat.color; x.font = `700 40px ${font}`; x.fillText(d.cat, 540, 910);
   x.fillStyle = '#6b6258'; x.font = `500 46px ${font}`; x.fillText(d.desc, 540, 990);
@@ -177,7 +183,8 @@ function drawCard(d){
 
 async function shareCard(d){
   try { if (document.fonts && document.fonts.load) await document.fonts.load('800 40px Pretendard'); } catch(e){}
-  const blob = await new Promise(r => drawCard(d).toBlob(r, 'image/png'));
+  const cv = await drawCard(d);
+  const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
   if (!blob) return toast('이미지를 만들지 못했어요');
   const file = new File([blob], `오늘의메뉴-${d.name}.png`, {type:'image/png'});
   if (navigator.canShare && navigator.canShare({files:[file]})){
@@ -195,7 +202,7 @@ function renderHist(){
   const box = $('dex'); box.innerHTML = '';
   DISHES.forEach(d => {
     const has = save.got[d.name], c = el('div', 'cell' + (has ? '' : ' lock'));
-    c.append(el('span','e', d.emoji), document.createTextNode(has ? d.name : '???'));
+    const e = el('span','e'); e.innerHTML = icon(d); c.append(e, document.createTextNode(has ? d.name : '???'));
     box.append(c);
   });
 }

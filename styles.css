@@ -55,6 +55,7 @@ h1 em{font-style:normal;color:var(--brand)}
 .stage{display:grid;place-items:center;min-height:230px;border-radius:16px;background:var(--accent-soft);padding:24px 16px;transition:background .3s}
 .face{text-align:center}
 .emoji{font-size:5.2rem;line-height:1.1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.12))}
+.emoji svg{display:block;width:min(190px,56vw);height:auto;margin:0 auto}
 .fname{font-size:1.9rem;font-weight:800;letter-spacing:-.03em;margin-top:8px;word-break:keep-all}
 .fsub{color:var(--sub);font-size:.92rem;margin-top:4px;word-break:keep-all}
 .face.spin .emoji{animation:bob .18s ease-in-out infinite alternate}
@@ -88,6 +89,7 @@ h1 em{font-style:normal;color:var(--brand)}
 .dex{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
 .cell{border:1px solid var(--line);border-radius:12px;padding:8px 2px;text-align:center;font-size:.72rem;line-height:1.25;word-break:keep-all;background:#fff}
 .cell .e{font-size:1.7rem;display:block}
+.cell .e svg{display:block;width:100%;max-width:56px;height:auto;margin:0 auto}
 .cell.lock{background:#f6f2ea;color:#b5ab9c}.cell.lock .e{filter:grayscale(1) opacity(.35)}
 .rank{margin:0;padding-left:22px;line-height:2}
 .rank small{color:var(--sub)}
