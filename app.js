@@ -132,7 +132,7 @@ function showDish(d, opt = {}){
     renderHist(); record(d); confetti(state.cat.color);
   }
 
-  const items = [{text:'📍 근처 맛집 찾기', cls:'go', fn:() => { state.step = 'places'; setSteps(); findPlaces(d); }}];
+  const items = [{text:'📍 지도에서 맛집 찾기', cls:'go', fn:() => { state.step = 'places'; setSteps(); findPlaces(d); }}];
   if (opt.shared){
     items.push({text:'🎲 나도 뽑아보기', cls:'alt', fn:() => { history.replaceState(null, '', '/'); idle(); }});
   } else {

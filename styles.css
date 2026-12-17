@@ -6,6 +6,12 @@
   --accent:var(--brand);--accent-soft:var(--brand-soft);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none}
+body::before{z-index:-2;background:
+  radial-gradient(900px 420px at 50% -60px,var(--accent-soft),transparent 72%),
+  linear-gradient(180deg,#fff3e6 0,#faf7f2 520px)}
+body::after{z-index:-1;background:url("bg.svg") 0 0/300px 300px;opacity:.16}
+@media (min-width:700px){body::after{background-size:360px 360px}}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);line-height:1.55;
   font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
@@ -86,34 +92,20 @@ h1 em{font-style:normal;color:var(--brand)}
 .rank{margin:0;padding-left:22px;line-height:2}
 .rank small{color:var(--sub)}
 
-/* 맛집 */
-.mockNote{background:#fff8e1;border:1px dashed #e0c36a;border-radius:12px;padding:10px 12px;font-size:.82rem;margin:0 0 12px}
+/* 지도 링크 */
 .modes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .modeBtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:.84rem;font-weight:600;cursor:pointer}
 .modeBtn:hover{border-color:#d9cfbf}
 .modeBtn.on{background:var(--brand);border-color:var(--brand);color:#fff}
-.place{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;font-size:.88rem}
-.pHead{display:flex;gap:8px;align-items:center}
-.rank{}
-.place .rank,.pHead .rank{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:8px;background:var(--ink);color:#fff;font-size:.78rem;font-weight:700;padding:0 6px;margin:0;list-style:none}
-.pName{font-size:1.05rem;letter-spacing:-.02em;word-break:keep-all}
-.place p{margin:3px 0}
-.pMeta,.pAddr,.credit{color:var(--sub);font-size:.8rem}
-.pRate{color:#d98a00;font-weight:600}
-.pTime{margin:10px 0;padding:10px 12px;background:var(--brand-soft);border-radius:12px;color:#7a3414}
-.pTime b{font-size:1.3rem;color:var(--brand-d)}
-.pSum{color:#4b443b}
-.chips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
-.chip{font-size:.76rem;font-weight:600;padding:4px 9px;border-radius:999px}
-.chip.on{background:var(--ok-soft);color:#146c43}
-.chip.off{background:#f1ede6;color:#8a8174}
-.rev summary{cursor:pointer;padding:6px 0;font-weight:600;font-size:.86rem}
-.revItem{background:#faf7f2;border-radius:10px;padding:10px;margin:6px 0!important;font-size:.84rem}
-.rwhen{color:var(--sub)}
-.linkBtn{min-height:44px;font-size:.88rem}
-.areaInput{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;font-size:1rem;margin:4px 0 10px;background:#fff}
+.areaInput{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;font-size:1rem;margin:2px 0 10px;background:#fff}
 .areaInput:focus{border-color:var(--brand);outline:none}
-.credit{margin-top:12px}
+.mapQuery{font-size:.85rem;color:var(--sub);margin:0 0 10px;word-break:keep-all}
+.mapLinks{display:grid;gap:8px}
+.mapBtn{min-height:54px;font-size:1.02rem}
+.mNaver{background:#03c75a;color:#fff}.mNaver:hover{background:#02b350}
+.mKakao{background:#fee500;color:#1f1b16}.mKakao:hover{background:#f0d800}
+.mGoogle{background:#fff;color:#1f1b16;border:1px solid var(--line)}.mGoogle:hover{background:#faf7f2;border-color:#d9cfbf}
+.credit{color:var(--sub);font-size:.8rem;margin-top:12px}
 
 /* 푸터·토스트 */
 footer{text-align:center;color:var(--sub);font-size:.82rem;padding:20px 16px 36px}
