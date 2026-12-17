@@ -53,6 +53,30 @@
   #top ol{margin:0;padding-left:22px;font-size:.9rem;line-height:1.8}
   #top small{color:var(--sub)}
   #fx{position:fixed;inset:0;pointer-events:none;z-index:9}
+  #placesBox{display:none}
+  .mockNote{background:#fff0c0;border:3px dashed var(--ink);padding:8px;font-size:.78rem;margin:0 0 10px}
+  .modes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .modeBtn{font:inherit;font-size:.78rem;padding:6px 8px;background:#fff;border:3px solid var(--ink);cursor:pointer}
+  .modeBtn.on{background:var(--yellow);box-shadow:0 3px 0 var(--ink)}
+  .place{background:#fff;border:3px solid var(--ink);padding:10px;margin-bottom:10px;font-size:.82rem;line-height:1.5}
+  .pHead{display:flex;gap:6px;align-items:center}
+  .rank{background:var(--ink);color:#fff;padding:0 6px;font-size:.75rem}
+  .pName{font-size:1rem;word-break:keep-all}
+  .place p{margin:2px 0}
+  .pMeta,.pAddr,.credit{color:var(--sub);font-size:.74rem}
+  .pRate{color:#d9822b}
+  .pTime{margin:6px 0;padding:6px 8px;background:#e6f6ff;border:2px solid var(--ink)}
+  .pTime b{font-size:1.15rem}
+  .pSum{font-style:italic}
+  .chips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+  .chip{font-size:.7rem;padding:2px 6px;border:2px solid var(--ink)}
+  .chip.on{background:#b8f0c0}.chip.off{background:#eee;color:#888}
+  .rev summary{cursor:pointer;padding:3px 0}
+  .revItem{background:#fffaf0;padding:6px;margin:4px 0!important;border-left:4px solid var(--yellow)}
+  .rwhen{color:var(--sub)}
+  .linkBtn{text-align:center;text-decoration:none;display:block;font-size:.8rem;padding:8px}
+  .areaInput{font:inherit;width:100%;padding:10px;border:4px solid var(--ink);margin-top:8px}
+  .credit{margin-top:10px}
   footer{text-align:center;color:var(--sub);font-size:.72rem;margin-top:22px}
 </style>
 </head>
@@ -74,6 +98,7 @@
     <button class="link" id="dexBtn">📖 도감 <span id="dexCnt"></span></button>
     <button class="link" id="sndBtn">🔊 소리 ON</button>
   </div>
+  <section class="box px" id="placesBox"></section>
   <section class="box px" id="dexBox" style="display:none"><h2>메뉴 도감</h2><div id="dex"></div></section>
   <section class="box px" id="top" style="display:none"><h2>🔥 다 같이 많이 뽑은 메뉴</h2><ol id="topList"></ol></section>
 
@@ -81,6 +106,7 @@
 </main>
 <canvas id="fx"></canvas>
 <script src="config.js"></script>
+<script src="places.js"></script>
 <script>
 /* ───────── 데이터 ───────── */
 const INK = '#2e2233';
@@ -451,7 +477,10 @@ function decide(){
   burst('#ffd23f', 80); jingle('SR');
   const note = el('p','lead','맛있게 드세요! 😋'); note.style.marginTop = '10px';
   resultEl.appendChild(note);
-  setControls([{text:'🎰 한 번 더 뽑기', cls:'go', fn:idle}]);
+  setControls([
+    {text:'📍 근처 맛집 찾기', cls:'go', fn:()=>findPlaces(lastDish)},
+    {text:'🎰 한 번 더 뽑기', cls:'alt', fn:()=>{ $('placesBox').style.display='none'; idle(); }}
+  ]);
 }
 idle();
 
