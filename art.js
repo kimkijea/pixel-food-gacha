@@ -471,7 +471,7 @@ const Art = (() => {
   T.waffle = (p, r) => {
     let s = vessel('plate') + R(100, 100, 118, 118, 24, '#d99a42') + R(100, 100, 110, 110, 20, '#efc069');
     for (let i = 1; i < 6; i++) { const v = 46 + i * 18; s += S(`M${v} 46 V154`, '#c8862a', 3) + S(`M46 ${v} H154`, '#c8862a', 3); }
-    s += S('M54 70 q30 -14 60 0 t40 6', '#7a3a14', 3.2, 'opacity=".85"') + E(100, 100, 28, 20, '#fffaf0') + E(94, 93, 13, 6, '#fff', -10, 'opacity=".9"');
+    s += S('M54 70 q30 -14 60 0 t40 6', '#7a3a14', 3.2, 'opacity=".85"') + E(100, 100, 28, 20, p.cream || '#fffaf0') + E(94, 93, 13, 6, '#fff', -10, 'opacity=".9"');
     s += berry(72, 76, 1.1) + berry(128, 80, 1.1) + berry(124, 126, 1.1) + C(76, 126, 5.5, '#3a4a9a') + C(86, 134, 5.5, '#4a5aaa') + C(66, 116, 5, '#3a4a9a');
     scatter(r, 26, 54, 8).forEach(([x, y]) => { s += C(x, y, 1.2, 'rgba(255,255,255,.9)'); });
     return s;
@@ -788,7 +788,67 @@ const Art = (() => {
     '모듬회': ['sashimi', {}],
     '과일 플래터': ['fruit', {}],
     '닭똥집볶음': ['soup', {v:'pot', rim:'#2a2a30', broth:'#a8441e', top:[['potato','#8a5a3a',7],['dots','#fffaf0',5],['rings','#4f9a3a',5],['rings','#d9382b',4],['strip','#f3e3b8',4]]}],
-    '문어숙회': ['octo', {}]
+    '문어숙회': ['octo', {}],
+    // 식사 추가
+    '육개장': ['soup', {v:'pot', rim:'#4a3328', broth:'#b8321a', top:[['strip','#8a2a1a',10],['rings','#4f9a3a',7],['dots','#f3e3b8',5]]}],
+    '순대국': ['soup', {v:'pot', rim:'#4a3328', broth:'#efe3cf', top:[['sausage','#4a2a30',5],['slice','#e0c49a',4],['rings','#4f9a3a',7],['dots','#d9382b',4]]}],
+    '비빔냉면': ['noodle', {rim:'#f5f1e8', sauceBase:'#f5ecd5', noodle:'#c8a46a', w:3.8, dry:true, dollop:'#d6341f', ring:[['egg',''],['chunks','#f0e4b8'],['strip','#9bd070'],['ice','']]}],
+    '청국장': ['soup', {v:'pot', rim:'#4a3328', broth:'#8a5a2a', top:[['tofu','#fff3d6',5],['chunks','#9bc66b',4],['rings','#4f9a3a',6],['dots','#d9382b',3]]}],
+    '알탕': ['soup', {v:'pot', rim:'#2a2a30', broth:'#d9482a', top:[['round','#f08a6a',4],['tofu','#fff3d6',3],['leaf','#7cc24a',5],['rings','#4f9a3a',5],['dots','#8a1c10',6]]}],
+    '떡국': ['soup', {v:'bowl', rim:'#e8e0d0', broth:'#f3eee3', top:[['slice','#ece0c8',8],['strip','#f7d44a',5],['dots','#1f2a22',6],['rings','#4f9a3a',4]]}],
+    '만둣국': ['soup', {v:'bowl', rim:'#e8e0d0', broth:'#efe6d0', top:[['clam','#f6ead0',5],['strip','#f7d44a',4],['dots','#1f2a22',5],['rings','#4f9a3a',5]]}],
+    '막국수': ['noodle', {rim:'#f5f1e8', sauceBase:'#f5ecd5', noodle:'#8a7a5a', w:4, dry:true, dollop:'#c8341f', ring:[['strip','#1f2a22'],['egg',''],['strip','#9bd070'],['chunks','#f0e4b8']]}],
+    '김치전': ['pancake', {base:'#d9824a'}],
+    '가라아게': ['fried', {color:'#d9902c', glaze:'#f4c260', n:8, top:[['round','#f6d24a',2],['leaf','#7cc24a',2]]}],
+    '오야코동': ['rice', {rim:'#b5321f', pieces:['#f2c230','#e8a838'], n:8, center:'egg', dots:'#6aa84f'}],
+    '카츠카레': ['rice', {mode:'curry', curry:'#b8741f', meat:'#8a4a24', n:4, extra:R(70, 100, 38, 62, 8, '#d9902c', -8) + R(70, 100, 30, 54, 6, '#f2c260', -8)}],
+    '나베': ['hotpot', {top:[['slice','#f4b8b0',4],['leaf','#9bd070',5],['tofu','#fffaf0',3],['mush','#c9a06a',4],['round','#f2c230',2]]}],
+    '카르보나라': ['pasta', {noodle:'#f6e2a8', sauce:'#fff3d0', opacity:.9, top:[['dots','#6a3a1c',8],['strip','#c4442a',5],['dots','#1f1b16',8]]}],
+    '알리오올리오': ['pasta', {noodle:'#f2d27a', w:4, top:[['dots','#fff3d6',9],['rings','#d9382b',5],['leaf','#5fae45',4],['shrimp','#f08a6a',2]]}],
+    '클램차우더': ['soup', {v:'bowl', rim:'#b5693c', broth:'#f1e3c0', top:[['clam','#e0cfae',5],['potato','#e8c36a',5],['dots','#8a6a4a',6],['dots','#4f9a3a',5]]}],
+    '치킨윙': ['fried', {color:'#c8581e', glaze:'#f4a060', sesame:'#fff3d6', n:8, top:[['strip','#4f9a3a',3]]}],
+    '피시앤칩스': ['fried', {color:'#e0a840', n:5, top:[['strip','#f2c94a',9],['round','#f6d24a',2]]}],
+    '짜장밥': ['rice', {mode:'curry', curry:'#2b1a12', meat:'#8a5a3a', n:5}],
+    '울면': ['noodle', {rim:'#f5f1e8', broth:'#e8d8a8', noodle:'#f6e6bc', w:3.8, ring:[['egg',''],['shrimp','#f08a4a'],['clam','#5a5a66'],['chunks','#9bc66b']], top:[['dots','#f6d24a',6]]}],
+    '깐쇼새우': ['fried', {color:'#f4b068', sauce:'#f2a060', n:5, top:[['shrimp','#f08a4a',5],['rings','#4f9a3a',4]]}],
+    '팔보채': ['soup', {v:'plate', broth:'#f3e3b8', top:[['shrimp','#f08a6a',3],['clam','#5a5a66',3],['chunks','#fff0cc',4],['leaf','#7cc24a',4],['mush','#c9a06a',3],['round','#f08a2a',3]]}],
+    '유산슬': ['soup', {v:'plate', broth:'#efe0b0', top:[['tentacle','#f4c6c6',3],['shrimp','#f08a6a',2],['strip','#2a2a2a',6],['leaf','#7cc24a',4],['mush','#c9a06a',3]]}],
+    '떡꼬치': ['skewer', {colors:['#d9a05a','#c8682a'], glaze:'#a8321a', rows:3, board:'#f3e6c8'}],
+    '찐만두': ['dumpling', {steamed:true, fill:'#f6ead8', dot:'#6aa84f'}],
+    '불닭볶음면': ['noodle', {rim:'#f5f1e8', sauceBase:'#f5ecd5', noodle:'#c8481e', w:4.4, dry:true, dollop:'#8a1c10', ring:[['egg',''],['strip','#f6d24a'],['strip','#d9382b']]}],
+    '치즈볼': ['fried', {color:'#e0a840', n:7, top:[['round','#f6d24a',2]]}],
+    '로제떡볶이': ['soup', {v:'bowl', rim:'#f08a2a', broth:'#e8704a', cream:true, top:[['chunks','#fff0dc',7],['fishcake',''],['egg','',2],['rings','#4f9a3a',5]]}],
+    '미고렝': ['noodle', {rim:'#b5693c', sauceBase:'#f5ecd5', noodle:'#8a4a1c', w:4.2, dry:true, ring:[['egg',''],['shrimp','#f08a6a'],['strip','#9bd070'],['round','#d9382b']]}],
+    '카오팟': ['rice', {mode:'fried', color:'#f2d27a', speck:['#6aa84f','#d9382b','#fff3b0'], top:[['shrimp','#f08a4a',3],['rings','#4f9a3a',3]]}],
+    '그린커리': ['soup', {v:'bowl', rim:'#b5693c', broth:'#9bc66b', cream:true, top:[['chunks','#fff0cc',4],['round','#4f9a3a',5],['dots','#d9382b',5],['leaf','#2f7a2a',4]]}],
+    '반쎄오': ['pancake', {base:'#f6cf5a'}],
+    '탄탄멘': ['noodle', {rim:'#b5321f', broth:'#e8903a', noodle:'#f2d27a', w:3.8, ring:[['round','#8a4a2a'],['egg',''],['leaf','#5fae45'],['strip','#9bd070']], top:[['dots','#8a1c10',6]]}],
+    // 디저트 추가
+    '크로플': ['waffle', {cream:'#f2d2dc'}],
+    '츄러스': ['sticks', {c:'#e8a840', cup:'#f6d24a', dip:'#5a2e14'}],
+    '에그타르트': ['cookie', {dough:'#f3c85a', chip:'#c98a2a'}],
+    '스콘': ['cookie', {dough:'#d9a560', chip:'#f0dfc0'}],
+    '마들렌': ['cookie', {dough:'#e8c070', chip:'#c8963a'}],
+    '브라우니': ['cake', {layers:[['#4a2a18',16],['#5a3320',16],['#4a2a18',10]], cap:'#3a2012', rect:true, topper:'choco'}],
+    '레드벨벳케이크': ['cake', {layers:[['#b8283a',14],['#fff6ee',7],['#b8283a',14],['#fff6ee',7]], cap:'#fffaf4', drip:'#fffaf4', topper:'berry'}],
+    '당근케이크': ['cake', {layers:[['#c9823a',14],['#fff2dc',7],['#c9823a',14],['#fff2dc',7]], cap:'#fff2dc', drip:'#fff2dc'}],
+    '망고빙수': ['bingsu', {beans:'#f6c84a', top:[['chunks','#f6b82a',6],['dots','#fff6e0',6],['round','#f6d24a',3]]}],
+    '딸기빙수': ['bingsu', {beans:'#e8506a', top:[['round','#e8372b',6],['chunks','#fff0f0',4]]}],
+    '젤라또': ['icecream', {c1:'#9bd6a8', c2:'#ffd6a5'}],
+    '초코도넛': ['donut', {dough:'#d99a4a', icing:'#4a2a18', sprinkles:['#ffffff','#f6a0b8']}],
+    // 안주 추가
+    '감자전': ['pancake', {base:'#e8c470'}],
+    '순대볶음': ['soup', {v:'plate', broth:'#d9704a', top:[['sausage','#4a2a30',6],['leaf','#9bd070',5],['strip','#d9382b',6],['rings','#4f9a3a',4]]}],
+    '육회': ['soup', {v:'plate', broth:'#f5ecd5', top:[['strip','#b5321f',16],['dots','#fff3d6',8],['strip','#f2e6b0',6],['egg','',1]]}],
+    '꼬막무침': ['soup', {v:'bowl', rim:'#f5f1e8', broth:'#d9482a', top:[['clam','#5a3a3a',9],['rings','#4f9a3a',6],['dots','#fff3d6',6]]}],
+    '쥐포구이': ['fish', {color:'#cfa05a'}],
+    '오돌뼈볶음': ['soup', {v:'pot', rim:'#2a2a30', broth:'#c4401e', top:[['chunks','#f0d8b8',8],['rings','#4f9a3a',5],['dots','#8a1c10',6],['strip','#f08a2a',4]]}],
+    '치킨너겟': ['fried', {color:'#e0a040', n:9, top:[['round','#d9382b',1]]}],
+    '어니언링': ['donut', {dough:'#e3b060', icing:'#dba54a'}],
+    '새우튀김': ['fried', {color:'#e8a040', n:6, top:[['shrimp','#f08a4a',3]]}],
+    '편육': ['fan', {crust:'#d9a98a', inner:'#f3dccb', n:5, lemon:false, top:[['leaf','#7cc24a',3]]}],
+    '조개탕': ['soup', {v:'bowl', rim:'#b5693c', broth:'#efe3cf', top:[['clam','#d9c8a8',10],['rings','#4f9a3a',6],['dots','#d9382b',4]]}],
+    '야채스틱': ['sticks', {c:'#f08a2a', cup:'#6aa84f', dip:'#f2c230'}]
   };
 
   function render(name) {
