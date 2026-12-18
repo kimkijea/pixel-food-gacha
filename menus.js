@@ -120,4 +120,11 @@ const RAW_MORE = [
 ];
 
 const DISHES = RAW.concat(RAW_MORE).map(([cat, name, emoji, desc, kcal, price, tags]) => ({cat, name, emoji, desc, kcal, price, tags}))
-  .sort((a, b) => CATS.findIndex(c => c.id === a.cat) - CATS.findIndex(c => c.id === b.cat));const catOf = id => CATS.find(c => c.id === id);
+  .sort((a, b) => CATS.findIndex(c => c.id === a.cat) - CATS.findIndex(c => c.id === b.cat));
+
+// 디저트·안주 뽑기 칸의 테마 색 (식사 테마 뽑기에는 들어가지 않는다)
+const EXTRA_CATS = [
+  {id:'디저트', emoji:'🍰', color:'#e0568a', soft:'#fde8f0'},
+  {id:'안주',   emoji:'🍻', color:'#b8651a', soft:'#fbeedb'}
+];
+const catOf = id => CATS.concat(EXTRA_CATS).find(c => c.id === id);

@@ -25,10 +25,15 @@
   <section class="hero">
     <p class="eyebrow">메뉴 고민 해결사</p>
     <h1>오늘 뭐 먹지?<br><em>뽑기</em>로 정해드려요</h1>
-    <p class="heroSub">메뉴를 뽑고, 네이버·카카오·구글 지도에서 내 동네 맛집을 바로 찾아보세요.</p>
+    <p class="heroSub">식사·디저트·안주를 뽑고, 네이버·카카오·구글 지도에서 내 동네 맛집을 바로 찾아보세요.</p>
   </section>
 
   <section class="card draw" id="draw">
+    <div class="tabs" role="tablist" aria-label="뽑기 종류">
+      <button class="tab on" role="tab" aria-selected="true" data-mode="meal">🍽️ 식사</button>
+      <button class="tab" role="tab" aria-selected="false" data-mode="dessert">🍰 디저트</button>
+      <button class="tab" role="tab" aria-selected="false" data-mode="snack">🍻 안주</button>
+    </div>
     <ol class="steps" aria-label="진행 단계">
       <li id="st1" class="on"><b>1</b> 테마</li>
       <li id="st2"><b>2</b> 메뉴</li>
@@ -60,7 +65,7 @@
 </main>
 
 <footer>
-  <p><span id="menuCnt">여러</span>가지 메뉴 · 모든 메뉴가 같은 확률로 나와요</p>
+  <p><span id="menuCnt">여러</span>가지 메뉴(식사·디저트·안주) · 모든 메뉴가 같은 확률로 나와요</p>
   <p class="tiny">칼로리·가격대는 1인분 기준 대략적인 참고값이며 가게마다 달라요.</p>
 </footer>
 
@@ -69,6 +74,7 @@
 
 <script src="config.js"></script>
 <script src="menus.js"></script>
+<script src="extras.js"></script>
 <script src="art.js"></script>
 <script src="places.js"></script>
 <script src="app.js"></script>

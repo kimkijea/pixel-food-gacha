@@ -12,6 +12,7 @@ const saveArea = a => { try { localStorage.setItem(AREA_KEY, a); } catch(e){} };
 
 // 동네가 없으면 메뉴 이름만으로 검색해서 지도앱이 현재 위치 기준으로 보여주게 한다.
 const mapQuery = (dish, area) => (area ? area + ' ' : '') + dish.name + ' 맛집';
+const placeWord = dish => dish.cat === '디저트' ? '가게' : '맛집';
 
 function findPlaces(dish){
   const box = $('placesBox');
@@ -45,7 +46,7 @@ function findPlaces(dish){
   if (area && !QUICK_AREAS.includes(area)) input.value = area;
 
   box.append(
-    el('h2','',`📍 ${dish.name} 맛집 찾기`),
+    el('h2','',`📍 ${dish.name} ${placeWord(dish)} 찾기`),
     el('p','lead','동네를 고르고 쓰는 지도앱을 눌러 보세요. 리뷰·메뉴·주차·영업시간·길찾기는 지도앱에서 바로 볼 수 있어요.'),
     quick, input, summary, links,
     el('p','credit','‘내 주변’은 메뉴 이름만으로 검색해서 지도앱의 현재 위치를 써요. 위치 권한은 지도앱에서 허용해 주세요. 이 사이트는 위치 정보를 받지 않아요.')

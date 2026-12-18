@@ -22,7 +22,15 @@ try {
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e){} };
 
 /* ───────── 상태 ───────── */
-const state = {step:'idle', cat:null, dish:null, busy:false, shared:false};
+const state = {mode:'meal', step:'idle', cat:null, dish:null, busy:false, shared:false};
+// 탭(칸)마다 뽑는 대상이 다르다. 식사는 테마→메뉴 2단계, 디저트·안주는 한 번에 뽑는다.
+const MODES = {
+  meal:    {label:'메뉴',   steps:['테마','메뉴','맛집']},
+  dessert: {label:'디저트', steps:['뽑기','결과','가게'], cat:'디저트', ask:'오늘의 디저트는?', btn:'🎲 디저트 뽑기'},
+  snack:   {label:'안주',   steps:['뽑기','결과','안주집'], cat:'안주',   ask:'오늘의 안주는?',   btn:'🎲 안주 뽑기'}
+};
+const modeOf = d => d.cat === '디저트' ? 'dessert' : d.cat === '안주' ? 'snack' : 'meal';
+const kind = d => MODES[modeOf(d)].label;
 
 function setAccent(cat){
   const r = document.documentElement.style;
@@ -30,13 +38,15 @@ function setAccent(cat){
   r.setProperty('--accent-soft', cat ? cat.soft : '#fff0e8');
 }
 function setSteps(){
-  const order = {idle:1, theme:2, dish:3, places:3};
+  const meal = state.mode === 'meal';
+  const order = meal ? {idle:1, theme:2, dish:3, places:3} : {idle:1, dish:2, places:3};
   const cur = order[state.step];
   [1,2,3].forEach(n => {
     const li = $('st' + n);
     const done = n < cur || (n === 3 && state.step === 'places');
     li.className = done ? 'done' : n === cur ? 'on' : '';
     li.querySelector('b').textContent = done ? '✓' : n;
+    li.lastChild.nodeValue = ' ' + MODES[state.mode].steps[n - 1];
   });
 }
 // 메뉴는 art.js 의 일러스트(SVG), 테마·기본 화면은 이모지를 보여준다.
@@ -60,7 +70,6 @@ function setActions(items){
 /* ───────── 뽑기 ───────── */
 // 모든 메뉴가 같은 확률이 되도록 테마는 메뉴 수에 비례해서 뽑는다.
 const pickCat = () => catOf(pickOne(DISHES).cat);
-const pickDishIn = cat => pickOne(DISHES.filter(d => d.cat === cat.id));
 
 async function roll(pool, render, finalItem){
   if (reduceMotion){ render(finalItem, false); return; }
@@ -75,11 +84,13 @@ async function roll(pool, render, finalItem){
 
 function idle(){
   state.step = 'idle'; state.cat = null; state.dish = null; state.busy = false; state.shared = false;
-  setAccent(null); setSteps();
-  face('🍽️', '오늘의 메뉴는?', '버튼을 눌러 뽑아보세요');
+  const m = MODES[state.mode], xc = m.cat && catOf(m.cat);
+  setAccent(xc || null); setSteps();
+  face(xc ? xc.emoji : '🍽️', m.ask || '오늘의 메뉴는?', '버튼을 눌러 뽑아보세요');
   $('detail').style.display = 'none'; $('detail').innerHTML = '';
   $('placesBox').style.display = 'none';
-  setActions([
+  if (xc) setActions([{text:m.btn, fn:() => pullDish(xc)}]);
+  else setActions([
     {text:'🎲 테마 뽑기', fn:pullCat},
     {text:'바로 메뉴 뽑기', cls:'alt', fn:pullAny}
   ]);
@@ -107,8 +118,8 @@ async function pullDish(cat, anyTheme = false){
   if (state.busy) return; state.busy = true;
   $('detail').style.display = 'none'; $('placesBox').style.display = 'none';
   setActions([{text:'뽑는 중…', disabled:true}]);
-  state.cat = cat;
-  const own = DISHES.filter(d => d.cat === cat.id), dish = pickOne(own);
+  state.cat = cat; state.mode = modeOf({cat:cat.id}); syncTabs();
+  const own = ALL.filter(d => d.cat === cat.id), dish = pickOne(own);
   const pool = anyTheme ? DISHES : own;   // 바로 뽑기는 전체 메뉴가 휙휙 지나가다 멈춘다
   await roll(pool, (d, spin) => { setAccent(spin ? catOf(d.cat) : cat); face(icon(d), d.name, '', spin ? 'spin' : ''); }, dish);
   state.busy = false;
@@ -118,13 +129,14 @@ async function pullDish(cat, anyTheme = false){
 function catTag(d){ const t = el('span','catTag', d.cat); return t; }
 
 function showDish(d, opt = {}){
+  state.mode = modeOf(d); syncTabs();
   state.step = 'dish'; state.dish = d; state.cat = catOf(d.cat); state.shared = !!opt.shared;
   setAccent(state.cat); setSteps();
   const sub = document.createElement('span'); sub.append(catTag(d), document.createElement('br'), document.createTextNode(d.desc));
   face(icon(d), d.name, sub, 'land');
 
   const det = $('detail'); det.innerHTML = ''; det.style.display = 'block';
-  if (opt.shared) det.append(el('div','shared','👋 친구가 뽑은 메뉴예요'));
+  if (opt.shared) det.append(el('div','shared',`👋 친구가 뽑은 ${kind(d)}예요`));
   const meta = el('div','metaRow');
   meta.append(el('span','pill',`🔥 약 ${d.kcal}kcal`), el('span','pill',`💰 ${d.price}`));
   det.append(meta);
@@ -135,13 +147,13 @@ function showDish(d, opt = {}){
     renderHist(); record(d); confetti(state.cat.color);
   }
 
-  const items = [{text:'📍 지도에서 맛집 찾기', cls:'go', fn:() => { state.step = 'places'; setSteps(); findPlaces(d); }}];
+  const items = [{text:`📍 지도에서 ${placeWord(d)} 찾기`, cls:'go', fn:() => { state.step = 'places'; setSteps(); findPlaces(d); }}];
   if (opt.shared){
     items.push({text:'🎲 나도 뽑아보기', cls:'alt', fn:() => { history.replaceState(null, '', '/'); idle(); }});
   } else {
     items.push({text:'🔗 공유하기', cls:'alt', half:true, fn:() => shareDish(d)},
                {text:'🖼 카드 저장', cls:'alt', half:true, fn:() => shareCard(d)},
-               {text:'같은 테마로 다시', cls:'alt', half:true, fn:() => pullDish(state.cat)},
+               {text:state.mode === 'meal' ? '같은 테마로 다시' : '다시 뽑기', cls:'alt', half:true, fn:() => pullDish(state.cat)},
                {text:'처음부터', cls:'alt', half:true, fn:idle});
   }
   setActions(items);
@@ -151,7 +163,7 @@ function showDish(d, opt = {}){
 const shareUrl = d => location.origin + '/?m=' + encodeURIComponent(d.name);
 
 async function shareDish(d){
-  const data = {title:'오늘 뭐 먹지?', text:`오늘의 메뉴는 ${d.emoji} ${d.name}! ${d.desc}`, url:shareUrl(d)};
+  const data = {title:'오늘 뭐 먹지?', text:`오늘의 ${kind(d)}는 ${d.emoji} ${d.name}! ${d.desc}`, url:shareUrl(d)};
   if (navigator.share){
     try { await navigator.share(data); return; } catch(e){ if (e.name === 'AbortError') return; }
   }
@@ -167,7 +179,7 @@ async function drawCard(d){
   x.fillStyle = cat.color; x.fillRect(0, 0, 1080, 18);
   x.textAlign = 'center'; x.textBaseline = 'alphabetic';
   const font = 'Pretendard Variable, Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
-  x.fillStyle = '#6b6258'; x.font = `600 44px ${font}`; x.fillText('오늘의 메뉴는', 540, 190);
+  x.fillStyle = '#6b6258'; x.font = `600 44px ${font}`; x.fillText(`오늘의 ${kind(d)}는`, 540, 190);
   if (Art.has(d.name)) {
     const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(Art.svg(d.name));
     try { await img.decode(); x.drawImage(img, 300, 210, 480, 480); } catch(e){}
@@ -197,13 +209,17 @@ async function shareCard(d){
 /* ───────── 내 기록 ───────── */
 function renderHist(){
   const got = Object.keys(save.got).length;
-  $('histCnt').textContent = `${got}/${DISHES.length}`;
+  $('histCnt').textContent = `${got}/${ALL.length}`;
   $('histSum').textContent = `지금까지 ${save.total || 0}번 뽑았고, 메뉴 ${got}가지를 만났어요.`;
   const box = $('dex'); box.innerHTML = '';
-  DISHES.forEach(d => {
-    const has = save.got[d.name], c = el('div', 'cell' + (has ? '' : ' lock'));
-    const e = el('span','e'); e.innerHTML = icon(d); c.append(e, document.createTextNode(has ? d.name : '???'));
-    box.append(c);
+  [['🍽️ 식사', DISHES], ['🍰 디저트', EXTRAS.filter(d => d.cat === '디저트')], ['🍻 안주', EXTRAS.filter(d => d.cat === '안주')]].forEach(([title, list]) => {
+    const n = list.filter(d => save.got[d.name]).length;
+    box.append(el('div','dexH', `${title} ${n}/${list.length}`));
+    list.forEach(d => {
+      const has = save.got[d.name], c = el('div', 'cell' + (has ? '' : ' lock'));
+      const e = el('span','e'); e.innerHTML = icon(d); c.append(e, document.createTextNode(has ? d.name : '???'));
+      box.append(c);
+    });
   });
 }
 $('histBtn').onclick = () => {
@@ -249,9 +265,18 @@ async function loadTop(){
   } catch(e){}
 }
 
+/* ───────── 탭(식사 · 디저트 · 안주) ───────── */
+function syncTabs(){
+  document.querySelectorAll('.tab').forEach(t => { const on = t.dataset.mode === state.mode; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); });
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  if (state.busy || t.dataset.mode === state.mode) return;
+  state.mode = t.dataset.mode; syncTabs(); idle();
+});
+
 /* ───────── 시작 ───────── */
-$('menuCnt').textContent = DISHES.length;
+$('menuCnt').textContent = ALL.length;
 renderHist(); loadTop();
 const shared = new URLSearchParams(location.search).get('m');
-const sharedDish = shared && DISHES.find(d => d.name === shared);
+const sharedDish = shared && ALL.find(d => d.name === shared);
 if (sharedDish) showDish(sharedDish, {shared:true}); else idle();

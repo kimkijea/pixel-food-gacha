@@ -42,6 +42,12 @@ h1 em{font-style:normal;color:var(--brand)}
 .muted{color:var(--sub);font-size:.88rem}
 .lead{color:var(--sub);font-size:.92rem;margin:4px 0 10px}
 
+/* 뽑기 종류 탭 */
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:5px;margin:0 0 14px;background:#f4efe7;border-radius:14px}
+.tab{border:0;background:none;border-radius:10px;padding:10px 4px;font-weight:700;font-size:.95rem;color:var(--sub);cursor:pointer;transition:.15s}
+.tab:hover{color:var(--ink)}
+.tab.on{background:#fff;color:var(--accent);box-shadow:0 1px 4px rgba(31,27,22,.12)}
+
 /* 단계 */
 .steps{list-style:none;display:flex;gap:6px;padding:0;margin:0 0 16px}
 .steps li{flex:1;text-align:center;font-size:.8rem;font-weight:600;color:#a39a8c;padding:7px 4px;border-radius:999px;background:#f4efe7;transition:.2s}
@@ -87,6 +93,7 @@ h1 em{font-style:normal;color:var(--brand)}
 
 /* 기록 */
 .dex{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.dexH{grid-column:1/-1;font-size:.82rem;font-weight:700;color:var(--sub);margin-top:6px}
 .cell{border:1px solid var(--line);border-radius:12px;padding:8px 2px;text-align:center;font-size:.72rem;line-height:1.25;word-break:keep-all;background:#fff}
 .cell .e{font-size:1.7rem;display:block}
 .cell .e svg{display:block;width:100%;max-width:56px;height:auto;margin:0 auto}
