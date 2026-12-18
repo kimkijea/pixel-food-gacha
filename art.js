@@ -171,6 +171,7 @@ const Art = (() => {
       case 'ball': return C(x, y, 13, c, st) + C(x - 4, y - 4, 6, l) + S(`M${f(x + 8)} ${f(y + 9)} q7 7 -2 15`, '#f6d24a', 3.4);
       case 'slab': return g(R(x, y, 36, 16, 6, c, 0, st) + R(x, y - 3, 28, 5, 2, l) + (p.glaze ? S(`M${f(x - 12)} ${f(y + 3)} q6 -4 12 0 t12 0`, p.glaze, 2) : ''));
       case 'fillet': return g(R(x, y, 48, 22, 10, c, 0, st) + R(x - 4, y - 5, 30, 6, 3, l) + C(x + 12, y + 4, 1.6, d) + C(x - 12, y + 5, 1.4, d));
+      case 'wedge': return g(P(`M${f(x - 19)} ${f(y + 4)} Q${f(x)} ${f(y - 20)} ${f(x + 19)} ${f(y + 4)} Z`, c, st) + S(`M${f(x - 19)} ${f(y + 4)} Q${f(x)} ${f(y - 20)} ${f(x + 19)} ${f(y + 4)}`, '#a8662a', 3) + E(x, y - 2, 10, 3, l));
       case 'cube': return g(R(x, y, 20, 20, 5, c, 0, st) + R(x - 2, y - 3, 10, 6, 2, l));
       case 'bar': return g(R(x, y, 32, 13, 6, c, 0, st) + [-8, 0, 8].map(o => S(`M${f(x + o)} ${f(y - 5)} l3 10`, d, 1.6)).join(''));
       case 'feet': return g(E(x, y + 4, 12, 9, c) + [-1, 0, 1].map(k => S(`M${f(x + k * 5)} ${f(y - 2)} L${f(x + k * 10)} ${f(y - 15)}`, c, 4.6) + C(x + k * 10, y - 16, 2, bone)).join('') + E(x - 3, y + 1, 6, 3, l));
@@ -333,6 +334,8 @@ const Art = (() => {
     if (p.kind === 'potato') {
       scatter(r, 90, 60, 4).forEach(([x, y], i) => { const a = r() * 6.28; s += S(`M${f(x)} ${f(y)} l${f(Math.cos(a) * 11)} ${f(Math.sin(a) * 11)}`, i % 3 ? '#f6dc8a' : '#b8741f', 2); });
       scatter(r, 10, 56, 14).forEach(([x, y]) => { s += E(x, y, 7, 2.4, '#4f9a3a', r() * 180); });
+    } else if (p.kind === 'chive') {
+      scatter(r, 80, 60, 4).forEach(([x, y]) => { s += S(`M${f(x - 5)} ${f(y)} l10 ${f((r() - .5) * 6)}`, r() > .3 ? '#4f9a3a' : '#8ac45a', 2.4); });
     } else if (p.kind === 'kimchi') {
       scatter(r, 18, 58, 9).forEach(([x, y]) => { s += E(x, y, 9, 4, '#c4321e', r() * 180) + E(x, y + 1, 7, 1.8, '#f2d8bc', r() * 180); });
       scatter(r, 14, 58, 8).forEach(([x, y]) => { s += C(x, y, 2.6, 'none', 'stroke="#4f9a3a" stroke-width="2"'); });
@@ -484,6 +487,7 @@ const Art = (() => {
     if (p.topper === 'cocoa') scatter(r, 40, 30, 4, 100, ty).forEach(([x, yy]) => { s += C(x, yy, 1.3, '#7a4a2a'); });
     if (p.topper === 'blue') { s += C(96, ty, 6, '#3a4a9a') + C(110, ty - 2, 6, '#3a4a9a') + C(103, ty + 8, 6, '#4a5aaa') + berry(86, ty + 6, .9); }
     if (p.topper === 'carrot') s += P(`M90 ${ty - 6} L110 ${ty - 6} L100 ${ty + 16}Z`, '#f08a2a') + S(`M96 ${ty - 6} l-4 -8 M100 ${ty - 6} l0 -10 M104 ${ty - 6} l4 -8`, '#4f9a3a', 2.4) + [[76, 8], [124, 8], [86, -6]].map(([dx, dy]) => E(dx + 8, ty + dy, 6, 4, '#a8662a', 20)).join('');
+    if (p.topper === 'mont') { for (let i = 0; i < 11; i++) s += S(`M${f(70 + i * 6)} ${f(ty + 8)} Q${f(76 + i * 5)} ${f(ty - 16)} ${f(88 + i * 2.4)} ${f(ty - 24)}`, i % 2 ? '#8a5a32' : '#6a3a1c', 3.4); s += C(100, ty - 26, 3, '#fff'); }
     if (p.topper === 'crumb') scatter(r, 18, 34, 6, 100, ty).forEach(([x, yy]) => { s += C(x, yy, 2, '#b8283a'); });
     if (p.topper === 'choco') s += S(`M70 ${ty + 4} q10 -12 20 0 t20 0 t20 0`, '#fff1d8', 3.4) + R(116, ty - 4, 16, 8, 2, '#4a2a18', 20);
     return s;
@@ -559,7 +563,7 @@ const Art = (() => {
 
   T.pudding = (p, r) => {
     let s = shadow(170, 72) + E(100, 150, 76, 14, '#ffffff') + E(100, 150, 76, 14, 'none', 0, 'stroke="#e4ddcf" stroke-width="2"');
-    s += P('M58 144 L70 76 Q100 62 130 76 L142 144 Q100 158 58 144Z', '#f7d160') + E(100, 78, 32, 10, '#7a3a10') + E(76, 94, 5.5, 18, '#7a3a10') + E(102, 98, 5.5, 22, '#7a3a10') + E(126, 92, 5.5, 16, '#7a3a10');
+    s += P('M58 144 L70 76 Q100 62 130 76 L142 144 Q100 158 58 144Z', p.body || '#f7d160') + E(100, 78, 32, 10, p.sauce || '#7a3a10') + E(76, 94, 5.5, 18, p.sauce || '#7a3a10') + E(102, 98, 5.5, 22, p.sauce || '#7a3a10') + E(126, 92, 5.5, 16, p.sauce || '#7a3a10');
     s += E(100, 78, 32, 10, 'none', 0, 'stroke="#a8561a" stroke-width="2"') + S('M70 118 Q74 130 80 138', 'rgba(255,255,255,.55)', 3.4);
     return s + E(100, 62, 17, 10, '#fffaf4') + E(100, 56, 10, 6, '#fffaf4') + C(100, 48, 7, '#d9382b') + C(97, 45, 2.4, 'rgba(255,255,255,.6)') + S('M100 42 q4 -8 11 -8', '#4f9a3a', 2);
   };
@@ -693,7 +697,7 @@ const Art = (() => {
 
   T.octo = (p, r) => {
     let s = vessel('plate');
-    for (let i = 0; i < 9; i++) { const a = i / 9 * 6.2832 - 1.2, x = 100 + Math.cos(a) * 54, y = 100 + Math.sin(a) * 54; s += C(x, y, 14, '#b06a8a') + C(x, y, 14, 'none', 'stroke="#8a4a6a" stroke-width="1.5"') + C(x, y, 9.5, '#f5e2e6') + C(x, y, 3.2, '#d9a8b8'); }
+    for (let i = 0; i < 9; i++) { const a = i / 9 * 6.2832 - 1.2, x = 100 + Math.cos(a) * 54, y = 100 + Math.sin(a) * 54; s += C(x, y, 14, p.edge || '#b06a8a') + C(x, y, 14, 'none', 'stroke="#8a4a6a" stroke-width="1.5"') + C(x, y, 9.5, p.inner || '#f5e2e6') + C(x, y, 3.2, '#d9a8b8'); }
     s += C(100, 100, 27, '#fff') + C(100, 100, 27, 'none', 'stroke="#e4ddcf" stroke-width="2"') + C(100, 100, 21, '#d9382b') + C(93, 93, 6, 'rgba(255,255,255,.3)');
     scatter(r, 9, 16, 5, 100, 100).forEach(([x, y]) => { s += C(x, y, 1.4, '#fff3d6'); });
     scatter(r, 3, 14, 8, 100, 100).forEach(([x, y]) => { s += C(x, y, 3, 'none', 'stroke="#4f9a3a" stroke-width="1.8"'); });
@@ -705,8 +709,10 @@ const Art = (() => {
     [[66, 78], [134, 82], [100, 134]].forEach(([x, y]) => {
       s += C(x, y + 3, 33, '#a8661a');
       for (let i = 0; i < 16; i++) { const a = i * .3927; s += C(x + Math.cos(a) * 30, y + Math.sin(a) * 30, 5.2, '#d9983a'); }
-      s += C(x, y, 30, '#d9983a') + C(x, y, 25, '#f7d34a') + C(x, y, 25, 'none', 'stroke="#c8862a" stroke-width="2"');
-      scatter(r, 3, 14, 10, x, y).forEach(([sx, sy]) => { s += C(sx, sy, 3.6, '#b8601a', 'opacity=".85"'); });
+      s += C(x, y, 30, '#d9983a') + C(x, y, 25, p.fill || '#f7d34a') + C(x, y, 25, 'none', 'stroke="#c8862a" stroke-width="2"');
+      if (p.fruit) { s += berry(x - 8, y - 4, .8) + berry(x + 8, y - 6, .8) + C(x + 2, y + 9, 5, '#3a4a9a') + C(x - 10, y + 8, 4.4, '#3a4a9a') + E(x + 12, y + 6, 6, 2.6, '#4f9a3a', 30); }
+      else if (p.lemon) { s += C(x, y, 12, '#fff3a0') + C(x, y, 12, 'none', 'stroke="#e8c830" stroke-width="1.4"') + S(`M${x} ${y - 12} V${y + 12} M${x - 12} ${y} H${x + 12}`, '#e8c830', 1.2); }
+      else if (!p.plain) scatter(r, 3, 14, 10, x, y).forEach(([sx, sy]) => { s += C(sx, sy, 3.6, '#b8601a', 'opacity=".85"'); });
       s += E(x - 8, y - 9, 8, 3, 'rgba(255,255,255,.5)', -25);
     });
     return s;
@@ -771,11 +777,190 @@ const Art = (() => {
   T.bun = (p, r) => {
     let s = vessel('plate');
     [[66, 80], [134, 84], [100, 134]].forEach(([x, y]) => {
-      s += C(x, y + 3, 32, '#d8ccb2') + C(x, y, 32, '#fbf3e4') + C(x - 6, y - 8, 18, '#ffffff', 'opacity=".5"');
+      const bc = p.c || '#fbf3e4';
+      s += C(x, y + 3, 32, shade(bc, -.2)) + C(x, y, 32, bc) + C(x - 6, y - 8, 18, '#ffffff', 'opacity=".4"');
+      if (p.plain) { if (p.sugar) scatter(r, 26, 26, 4, x, y).forEach(([sx, sy]) => { s += C(sx, sy, 1.2, 'rgba(255,255,255,.9)'); }); if (p.crumb) scatter(r, 22, 26, 4, x, y).forEach(([sx, sy]) => { s += C(sx, sy, 2.4, shade(bc, -.25)); }); if (p.seed) s += C(x, y, 9, shade(bc, -.25)) + C(x, y, 5, '#f6e8c0'); return; }
       for (let i = 0; i < 9; i++) { const a = i * .698; s += S(`M${f(x + Math.cos(a) * 5)} ${f(y + Math.sin(a) * 5)} Q${f(x + Math.cos(a + .4) * 16)} ${f(y + Math.sin(a + .4) * 16)} ${f(x + Math.cos(a + .2) * 25)} ${f(y + Math.sin(a + .2) * 25)}`, '#d8ccb2', 1.6); }
       s += C(x, y, 4, '#efe4cc');
     });
     return s;
+  };
+
+  T.soft = (p, r) => {
+    let s = shadow(174, 50) + P('M68 112 L132 112 L100 178Z', '#e0a860') + S('M76 120 L108 162 M88 114 L116 150 M124 120 L92 162 M112 114 L84 150', '#c0883a', 1.6) + S('M68 112 L132 112 L100 178Z', '#b8803a', 2.6);
+    [[112, 38, 13], [96, 31, 12], [81, 23, 11], [68, 14, 9]].forEach(([y, w, h], i) => { s += E(100, y, w, h, shade(p.c, -.08 - i * .02)) + E(100, y - 3, w - 3, h - 3, p.c); });
+    s += P('M96 62 Q104 50 100 44 Q112 52 106 64Z', p.c) + E(86, 92, 10, 3.6, 'rgba(255,255,255,.7)', -20) + E(90, 76, 8, 3, 'rgba(255,255,255,.7)', -20);
+    return s;
+  };
+
+  T.affogato = (p, r) => {
+    let s = vessel('bowl', '#f5f1e8', '#3a2012') + C(100, 100, 60, '#5a3018');
+    for (let i = 0; i < 5; i++) s += S(`M${f(60 + i * 3)} ${f(80 + i * 10)} q${f(40 - i * 4)} ${f(-8 + i * 2)} ${f(80 - i * 6)} 0`, '#7a4a28', 2.4, 'opacity=".8"');
+    s += R(152, 62, 9, 56, 3, '#d9a560', 38) + R(152, 62, 9, 56, 3, 'none', 38, 'stroke="#b8803a" stroke-width="1.4"');
+    s += C(100, 102, 31, '#e8dcc4') + C(100, 98, 31, '#fffaf0') + C(90, 88, 9, 'rgba(255,255,255,.8)') + S('M72 108 q14 14 30 6 q14 -4 26 -14', '#5a3018', 3.6, 'opacity=".85"');
+    scatter(r, 16, 26, 5, 100, 98).forEach(([x, y]) => { s += C(x, y, 1.3, '#6a3a1c'); });
+    return s + gloss();
+  };
+
+  T.pancakes = (p, r) => {
+    let s = shadow(172, 76) + E(100, 152, 80, 14, '#fff') + E(100, 152, 80, 14, 'none', 0, 'stroke="#e4ddcf" stroke-width="2"');
+    for (let i = 0; i < 4; i++) { const y = 138 - i * 14; s += R(100, y, 108 - i * 2, 15, 7, '#d99a42') + R(100, y - 2, 102 - i * 2, 9, 4, '#f0c068'); }
+    s += E(100, 86, 52, 12, '#f0c068') + E(100, 86, 46, 9, '#a8501a') + E(66, 100, 5, 14, '#a8501a') + E(104, 104, 5, 20, '#a8501a') + E(134, 98, 5, 12, '#a8501a');
+    s += R(100, 78, 22, 11, 2, '#fff2a8', -6) + R(96, 74, 12, 4, 1.5, '#fffbd0', -6) + berry(130, 74, .9) + C(72, 78, 5.5, '#3a4a9a') + C(82, 82, 5, '#4a5aaa');
+    return s;
+  };
+
+  T.walnut = (p, r) => {
+    let s = vessel('plate');
+    [[58, 80], [102, 68], [146, 82], [68, 124], [114, 122], [152, 128]].forEach(([x, y], i) => {
+      const a = i * 33 - 20;
+      s += `<g transform="rotate(${a} ${x} ${y})">` + E(x, y + 3, 24, 15, '#7a4a1a') + C(x - 9, y, 14, '#a8662a') + C(x + 9, y, 14, '#a8662a') + C(x - 11, y - 3, 6, '#c8863a') + C(x + 7, y - 3, 6, '#c8863a') + S(`M${x} ${y - 14} Q${x - 3} ${y} ${x} ${y + 14}`, '#6a3a12', 2) + '</g>';
+    });
+    return s;
+  };
+
+  T.tteok = (p, r) => {
+    let s = vessel('plate');
+    if (p.kind === 'half') {
+      [[56, 76, '#fffaf0'], [104, 70, '#9bc66b'], [150, 80, '#f6b8c8'], [70, 122, '#e8d49a'], [118, 122, '#fffaf0'], [152, 130, '#9bc66b']].forEach(([x, y, c], i) => {
+        s += `<g transform="rotate(${i * 25 - 30} ${x} ${y})">` + P(`M${x - 22} ${y + 8} A22 22 0 0 1 ${x + 22} ${y + 8} Q${x} ${y + 18} ${x - 22} ${y + 8}Z`, shade(c, -.15)) + P(`M${x - 21} ${y + 6} A21 21 0 0 1 ${x + 21} ${y + 6} Q${x} ${y + 15} ${x - 21} ${y + 6}Z`, c) + E(x - 6, y - 6, 8, 3, 'rgba(255,255,255,.6)', -20) + '</g>';
+      });
+      return s;
+    }
+    [[62, 70, -8], [124, 66, 10], [66, 112, 6], [128, 110, -6], [96, 148, 3]].forEach(([x, y, a]) => {
+      s += R(x, y + 2, 54, 28, 9, '#c8a85a', a) + R(x, y, 54, 28, 9, p.c || '#e8d49a', a);
+      scatter(r, 14, 22, 5, x, y).forEach(([sx, sy]) => { s += C(sx, sy, 1.4, '#b8903a', 'opacity=".8"'); });
+      s += R(x - 4, y - 6, 30, 6, 3, 'rgba(255,255,255,.4)', a);
+    });
+    return s;
+  };
+
+  T.hwachae = (p, r) => {
+    let s = vessel('bowl', '#e4e8f0', '#f8b4bc') + C(100, 100, 62, '#fbc4ca');
+    scatter(r, 5, 54, 14).forEach(([x, y]) => { s += R(x, y, 11, 11, 2, 'rgba(255,255,255,.75)', r() * 90, 'stroke="#d8e8f0" stroke-width="1"'); });
+    scatter(r, 7, 50, 16).forEach(([x, y]) => { s += C(x, y, 9, '#e8453c') + C(x - 2, y - 2, 4, '#f06a5a') + C(x + 3, y + 2, 1, '#2a1a1a') + C(x - 3, y + 4, 1, '#2a1a1a'); });
+    scatter(r, 5, 52, 16).forEach(([x, y]) => { s += C(x, y, 8, '#9ccc65') + C(x - 2, y - 2, 3.4, '#bfe08a'); });
+    scatter(r, 4, 50, 16).forEach(([x, y]) => { s += C(x, y, 7.5, '#f6a02a') + C(x - 2, y - 2, 3, '#ffc662'); });
+    scatter(r, 3, 48, 18).forEach(([x, y]) => { s += C(x, y, 7, '#fff3a0') + C(x - 2, y - 2, 3, '#fff'); });
+    return s + gloss();
+  };
+
+  T.choco = (p, r) => {
+    let s = shadow() + R(100, 104, 170, 112, 10, '#3a2012') + R(100, 104, 160, 102, 7, '#5a3a22');
+    [[52, 76, '#3a2012'], [100, 76, '#8a5a38'], [148, 76, '#f3e6c8'], [52, 130, '#8a5a38'], [100, 130, '#f3e6c8'], [148, 130, '#3a2012']].forEach(([x, y, c], i) => {
+      s += C(x, y, 22, '#efe6d6') + C(x, y, 22, 'none', 'stroke="#d8ccb2" stroke-width="2"');
+      s += i % 2 ? R(x, y, 28, 28, 7, c, 45) + R(x - 4, y - 5, 14, 5, 2.5, shade(c, .3), 45) : C(x, y, 15, c) + C(x - 4, y - 5, 5.5, shade(c, .3));
+      if (i === 1) s += S(`M${x - 7} ${y} q7 -7 14 0`, '#f3e6c8', 2.4);
+      if (i === 4) s += C(x, y, 4, '#d9382b');
+    });
+    return s;
+  };
+
+  T.cupcake = (p, r) => {
+    let s = shadow(172, 62) + P('M58 112 L142 112 L130 172 L70 172Z', '#e8689a');
+    for (let i = 0; i < 6; i++) s += S(`M${f(70 + i * 12)} 114 L${f(74 + i * 10)} 170`, '#f6a0c0', 2);
+    s += E(100, 112, 46, 12, p.c) + E(100, 98, 38, 15, shade(p.c, -.05)) + E(100, 84, 28, 13, p.c) + E(100, 70, 17, 11, shade(p.c, -.05)) + P('M94 62 Q100 48 106 62Z', p.c) + E(88, 90, 8, 3, 'rgba(255,255,255,.6)', -20);
+    scatter(r, 14, 30, 6, 100, 88).forEach(([x, y]) => { s += R(x, y, 6, 2.2, 1, ['#3a86ff', '#ffd23a', '#e0568a', '#6aa84f'][Math.floor(r() * 4)], r() * 180); });
+    return s + C(100, 54, 7, '#d9382b') + C(97, 51, 2.4, 'rgba(255,255,255,.6)');
+  };
+
+  T.pie = (p, r) => {
+    let s = vessel('plate') + C(100, 103, 72, '#a8661a') + C(100, 100, 72, '#d9983a');
+    for (let i = 0; i < 24; i++) { const a = i * .2618; s += C(100 + Math.cos(a) * 67, 100 + Math.sin(a) * 67, 4.6, '#c8862a'); }
+    s += C(100, 100, 60, '#a8502a');
+    [Math.PI / 4, -Math.PI / 4].forEach(th => { const u = [Math.cos(th), Math.sin(th)], n = [-Math.sin(th), Math.cos(th)]; for (let d = -48; d <= 48; d += 16) { const L = Math.sqrt(58 * 58 - d * d), cx = 100 + n[0] * d, cy = 100 + n[1] * d; s += S(`M${f(cx - u[0] * L)} ${f(cy - u[1] * L)} L${f(cx + u[0] * L)} ${f(cy + u[1] * L)}`, '#e8b04a', 7) + S(`M${f(cx - u[0] * L)} ${f(cy - u[1] * L)} L${f(cx + u[0] * L)} ${f(cy + u[1] * L)}`, '#f6d078', 2.4); } });
+    return s + C(100, 100, 60, 'none', 'stroke="#d9983a" stroke-width="3"') + E(80, 72, 22, 6, 'rgba(255,255,255,.3)', -30);
+  };
+
+  T.twist = (p, r) => {
+    let s = vessel('plate');
+    [[100, 68, -5], [100, 102, 4], [100, 136, -3]].forEach(([x, y, a]) => {
+      const w = sg => `M${x - 40} ${y} q10 ${12 * sg} 20 0 t20 0 t20 0 t20 0`, t = `transform="rotate(${a} ${x} ${y})"`;
+      s += S(w(-1), shade(p.c, -.25), 14, t) + S(w(1), shade(p.c, -.25), 14, t) + S(w(-1), p.c, 11, t) + S(w(1), shade(p.c, .1), 11, t);
+    });
+    scatter(r, 60, 60, 3, 100, 102).forEach(([x, y]) => { s += C(x, y, 1.1, 'rgba(255,255,255,.9)'); });
+    return s;
+  };
+
+  T.roll = (p, r) => {
+    let s = vessel('plate');
+    [[66, 84], [134, 88], [100, 138]].forEach(([x, y]) => {
+      s += C(x, y + 3, 30, shade(p.c, -.3)) + C(x, y, 30, p.c);
+      for (let i = 0; i < 4; i++) s += C(x, y, 24 - i * 6, 'none', `stroke="${i % 2 ? p.c : '#fffaf4'}" stroke-width="3.4"`);
+      s += C(x, y, 3, '#fffaf4') + E(x - 8, y - 12, 8, 3, 'rgba(255,255,255,.5)', -25);
+    });
+    return s;
+  };
+
+  T.brulee = (p, r) => {
+    let s = vessel('plate') + C(100, 103, 66, '#d8d0c0') + C(100, 100, 66, '#faf6ee') + C(100, 100, 52, '#e0a840') + C(100, 100, 52, 'none', 'stroke="#c8862a" stroke-width="2.4"');
+    for (let i = 0; i < 9; i++) s += S(`M${f(70 + r() * 60)} ${f(70 + r() * 60)} l${f((r() - .5) * 26)} ${f((r() - .5) * 26)}`, '#8a4a14', 1.4);
+    s += E(82, 82, 20, 6, 'rgba(255,255,255,.5)', -30) + C(126, 84, 7, '#c0283a') + C(138, 94, 7, '#c0283a') + C(130, 104, 6, '#a8182a') + E(112, 78, 9, 4, '#4f9a3a', -30);
+    return s;
+  };
+
+  T.cheese = (p, r) => {
+    let s = shadow() + R(100, 104, 178, 114, 12, '#a8793e') + R(100, 104, 168, 104, 9, '#c79a5c');
+    s += P('M34 124 L100 124 L100 84Z', '#f6d24a') + R(67, 130, 66, 12, 2, '#e8b830') + C(80, 114, 3, '#e8b830') + C(66, 120, 2.4, '#e8b830');
+    s += E(140, 84, 26, 17, '#e8dcb8') + E(140, 82, 24, 15, '#faf3d8') + P('M140 82 L164 76 L164 88Z', '#f6e8a0');
+    s += R(124, 132, 34, 20, 3, '#f2efe0') + [[114, 130], [124, 136], [134, 128], [128, 126]].map(([x, y]) => C(x, y, 2.2, '#6a8aa8')).join('');
+    [[52, 64], [78, 56], [104, 62]].forEach(([x, y], i) => { s += R(x, y, 20, 20, 3, '#e8c880', i * 10 - 10) + [[-4, -4], [4, -4], [-4, 4], [4, 4]].map(([dx, dy]) => C(x + dx, y + dy, 1, '#c8a050')).join(''); });
+    [[-12, -10], [0, -10], [12, -10], [-6, 1], [6, 1], [0, 12]].forEach(([dx, dy]) => { s += C(160 + dx * .8, 134 + dy * .8, 6.4, '#7a3a8a') + C(158 + dx * .8, 132 + dy * .8, 1.8, 'rgba(255,255,255,.4)'); });
+    return s + E(58, 90, 7, 5, '#a8662a', 20) + E(70, 98, 7, 5, '#a8662a', -20);
+  };
+
+  T.sausage = (p, r) => {
+    let s = vessel('plate');
+    [[100, 66, -4, '#c4442a'], [100, 100, 3, '#b8381e'], [100, 134, -2, '#c4442a']].forEach(([x, y, a, c]) => {
+      s += R(x, y + 2, 128, 24, 12, shade(c, -.3), a) + R(x, y, 128, 24, 12, c, a) + R(x - 6, y - 6, 100, 6, 3, shade(c, .3), a);
+      for (let k = 0; k < 7; k++) s += S(`M${f(52 + k * 15)} ${f(y - 10)} l8 20`, '#5a1a10', 2.4, `transform="rotate(${a} ${x} ${y})"`);
+    });
+    return s + S('M40 84 q10 -8 20 0 t20 0 t20 0 t20 0 t20 0', '#f2c230', 3.4) + S('M44 118 q10 -8 20 0 t20 0 t20 0 t20 0', '#d9382b', 3) + E(160, 152, 9, 4, '#4f9a3a', 20);
+  };
+
+  T.popcorn = (p, r) => {
+    let s = shadow(174, 56);
+    scatter(r, 34, 52, 8, 100, 70).forEach(([x, y]) => { if (y < 104) s += C(x - 3, y, 8, '#fff3c8') + C(x + 4, y - 2, 7, '#fff3c8') + C(x, y + 4, 6.5, '#fff') + C(x + 5, y + 3, 4, p.c || '#f6e08a'); });
+    s += P('M54 100 L146 100 L134 174 L66 174Z', '#fffaf0');
+    [[54, 66], [76, 88], [98, 110], [120, 132], [142, 146]].forEach(([a], i) => { s += P(`M${a} 100 L${a + 11} 100 L${f(66 + i * 15.5)} 174 L${f(66 + i * 15.5 - 11)} 174Z`, '#d9382b'); });
+    return s + R(100, 101, 94, 7, 3, '#c8302a') + S('M70 108 L76 168', 'rgba(255,255,255,.3)', 3);
+  };
+
+  T.shellfish = (p, r) => {
+    let s = shadow() + C(100, 100, 86, '#2a2a30') + C(100, 100, 78, '#3a3a42');
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * 6.2832, x = 100 + Math.cos(a) * 46, y = 100 + Math.sin(a) * 46;
+      s += `<g transform="rotate(${f(a * 57.3 + 90)} ${f(x)} ${f(y)})">` + P(`M${f(x)} ${f(y + 14)} Q${f(x - 20)} ${f(y)} ${f(x - 17)} ${f(y - 10)} Q${f(x)} ${f(y - 22)} ${f(x + 17)} ${f(y - 10)} Q${f(x + 20)} ${f(y)} ${f(x)} ${f(y + 14)}Z`, p.shell, `stroke="${shade(p.shell, -.3)}" stroke-width="1.6"`)
+        + [-9, -3, 3, 9].map(d => S(`M${f(x)} ${f(y + 12)} L${f(x + d * 1.6)} ${f(y - 15)}`, shade(p.shell, -.18), 1.2)).join('') + E(x, y - 1, 8, 6, p.meat || '#fffaf0') + (p.cheese ? E(x, y - 2, 7, 4.5, p.cheese) : '') + '</g>';
+    }
+    return s + C(100, 100, 18, 'none', 'stroke="#4a4a52" stroke-width="2"') + scatter(r, 6, 14, 6, 100, 100).map(([x, y]) => C(x, y, 2.4, '#7cc24a')).join('');
+  };
+
+  T.corn = (p, r) => {
+    let s = vessel('plate') + E(100, 102, 62, 50, '#f6c64a') + E(100, 99, 60, 47, '#fbd860');
+    scatter(r, 70, 54, 5, 100, 100).forEach(([x, y]) => { s += C(x, y, 3, '#f8e24a') + C(x - .8, y - .8, 1.2, '#fff3a0'); });
+    scatter(r, 10, 50, 12, 100, 100).forEach(([x, y]) => { s += C(x, y, 6, '#d9902c', 'opacity=".55"'); });
+    scatter(r, 12, 54, 8, 100, 100).forEach(([x, y]) => { s += C(x, y, 1.6, '#4f9a3a'); });
+    return s + S('M60 90 q14 -10 28 0 t28 0 t28 0', '#fffaf0', 3.2, 'opacity=".9"');
+  };
+
+  T.bruschetta = (p, r) => {
+    let s = vessel('plate');
+    [[58, 82, -15], [104, 72, 8], [148, 88, 20], [76, 128, 5], [126, 130, -10]].forEach(([x, y, a]) => {
+      s += `<g transform="rotate(${a} ${x} ${y})">` + E(x, y + 3, 25, 17, '#a8702a') + E(x, y, 25, 17, '#e0b070') + E(x, y, 21, 13, '#f3d9a0');
+      scatter(r, 5, 14, 6, x, y).forEach(([sx, sy]) => { s += R(sx, sy, 5.5, 5.5, 1.2, '#d9382b', r() * 90); });
+      s += E(x + 5, y - 3, 7, 3.4, '#4f9a3a', 30) + '</g>';
+    });
+    return s;
+  };
+
+  T.caprese = (p, r) => {
+    let s = vessel('plate');
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * 6.2832, x = 100 + Math.cos(a) * 46, y = 100 + Math.sin(a) * 46, a2 = a + .38, x2 = 100 + Math.cos(a2) * 46, y2 = 100 + Math.sin(a2) * 46;
+      s += C(x2, y2, 15, '#d8d0c0') + C(x2, y2, 14, '#fffaf0') + E(x2 - 3, y2 - 4, 7, 3, '#fff') + C(x, y, 15, '#c0282a') + C(x, y, 14, '#e8372b') + C(x, y, 7, '#f06a5a') + E(x + Math.cos(a) * 12, y + Math.sin(a) * 12, 7, 3.4, '#4f9a3a', a * 57.3);
+    }
+    return s + C(100, 100, 17, '#fff') + C(100, 100, 17, 'none', 'stroke="#e4ddcf" stroke-width="2"') + C(100, 100, 12, '#d9c050') + C(96, 96, 3.4, 'rgba(255,255,255,.4)');
   };
 
   /* ── 메뉴별 설정 ── */
@@ -973,8 +1158,67 @@ const Art = (() => {
     '새우튀김': ['fried', {shape:'shrimp', color:'#e8a040', n:5, minD:34, dip:'#d9382b'}],
     '편육': ['fan', {crust:'#d9a98a', inner:'#f3dccb', n:6, lemon:false, bed:'#e8dcc0', top:[['dots','#d9382b',3]]}],
     '조개탕': ['soup', {v:'bowl', rim:'#b5693c', broth:'#efe3cf', top:[['clam','#d9c8a8',10],['rings','#4f9a3a',6],['dots','#d9382b',4]]}],
-    '야채스틱': ['sticks', {c:'#f08a2a', mix:['#f08a2a','#7cc24a','#f2d86a','#f08a2a','#d9382b','#9bd070'], cup:'#6aa84f', dip:'#f2c230'}]
+    '야채스틱': ['sticks', {c:'#f08a2a', mix:['#f08a2a','#7cc24a','#f2d86a','#f08a2a','#d9382b','#9bd070'], cup:'#6aa84f', dip:'#f2c230'}],
+    // 디저트 2차
+    '몽블랑': ['cake', {layers:[['#e8c98a',16],['#fffaf4',10],['#e8c98a',14]], cap:'#b08a5a', topper:'mont'}],
+    '슈크림': ['bun', {c:'#e8b868', plain:true, sugar:true}],
+    '단팥빵': ['bun', {c:'#d9902c', plain:true, seed:true}],
+    '소보로빵': ['bun', {c:'#d9a560', plain:true, crumb:true}],
+    '꽈배기': ['twist', {c:'#e0a040'}],
+    '롤케이크': ['roll', {c:'#e8c070'}],
+    '파운드케이크': ['cake', {layers:[['#c8862a',6],['#f2d278',28]], cap:'#e8b84a', rect:true}],
+    '과일타르트': ['tart', {fill:'#fff3d0', fruit:true}],
+    '레몬타르트': ['tart', {fill:'#f6e04a', lemon:true}],
+    '초코타르트': ['tart', {fill:'#4a2a18', plain:true}],
+    '크렘브륄레': ['brulee', {}],
+    '판나코타': ['pudding', {body:'#fffaf0', sauce:'#c0283a'}],
+    '초코푸딩': ['pudding', {body:'#6a3a20', sauce:'#fffaf4'}],
+    '소프트아이스크림': ['soft', {c:'#fffaf0'}],
+    '아포가토': ['affogato', {}],
+    '인절미빙수': ['bingsu', {beans:'#e8d49a', top:[['chunks','#fffaf0',5],['dots','#c8a860',12],['leaf','#f0d8a0',3]]}],
+    '녹차빙수': ['bingsu', {beans:'#7a9a4a', top:[['chunks','#fffaf0',4],['dots','#4f7a2a',10],['round','#6a3a2a',3]]}],
+    '팬케이크': ['pancakes', {}],
+    '프렌치토스트': ['cake', {layers:[['#d99a42',12],['#e8b35a',12],['#d99a42',12]], cap:'#f0c068', rect:true, drip:'#a8501a', topper:'berry'}],
+    '호두과자': ['walnut', {}],
+    '모찌': ['bun', {c:'#f8d0dc', plain:true, sugar:true}],
+    '인절미': ['tteok', {c:'#e8d49a'}],
+    '송편': ['tteok', {kind:'half'}],
+    '수박화채': ['hwachae', {}],
+    '초콜릿': ['choco', {}],
+    '밀크레이프': ['cake', {layers:[['#f3d79a',5],['#fffaf4',3],['#f3d79a',5],['#fffaf4',3],['#f3d79a',5],['#fffaf4',3],['#f3d79a',5],['#fffaf4',3],['#f3d79a',5],['#fffaf4',3],['#f3d79a',5]], cap:'#fffaf4', topper:'berry'}],
+    '컵케이크': ['cupcake', {c:'#fff0f4'}],
+    '애플파이': ['pie', {}],
+    // 안주 2차
+    '치즈플래터': ['cheese', {}],
+    '소시지구이': ['sausage', {}],
+    '막창구이': ['grill', {meat:'#e0a878', shape:'curl', n:8, leaf:'#6aa84f', top:[['round','#fff3d0',3],['dots','#d9382b',3]]}],
+    '훈제오리': ['fan', {crust:'#7a4a2a', inner:'#e0a8a0', n:5, lemon:false, bed:'#e8dcc0', top:[['rings','#4f9a3a',4],['dots','#d9382b',3]]}],
+    '오징어숙회': ['octo', {edge:'#e8c8c0', inner:'#fffaf4'}],
+    '고등어구이': ['fish', {color:'#a8946a'}],
+    '육포': ['jerky', {c:'#7a3a22'}],
+    '팝콘': ['popcorn', {}],
+    '부추전': ['pancake', {base:'#d9d070', kind:'chive'}],
+    '계란찜': ['soup', {v:'pot', rim:'#4a3328', broth:'#f9dd5a', top:[['rings','#4f9a3a',5],['dots','#d9382b',3],['dots','#fff3b0',8]]}],
+    '쭈꾸미볶음': ['soup', {v:'plate', broth:'#d9482a', top:[['tentacle','#f4c6c6',4],['strip','#fffaf0',8],['leaf','#9bd070',4],['dots','#8a1c10',6]]}],
+    '조개구이': ['shellfish', {shell:'#e8d4c0', cheese:'#f6d24a'}],
+    '홍합탕': ['soup', {v:'pot', rim:'#4a4a54', broth:'#efe3cf', top:[['clam','#2a2a3a',10],['rings','#4f9a3a',6],['dots','#d9382b',4]]}],
+    '웨지감자': ['fried', {shape:'wedge', color:'#e8c060', n:8, minD:26, dip:'#d9382b', top:[['dots','#4f9a3a',5]]}],
+    '해시브라운': ['fried', {shape:'slab', color:'#d9a040', n:4, minD:40, dip:'#d9382b'}],
+    '콘치즈': ['corn', {}],
+    '치킨텐더': ['fried', {shape:'fillet', color:'#d9902c', n:4, minD:34, dip:'#f2c230'}],
+    '두부조림': ['soup', {v:'plate', broth:'#c4401e', top:[['tofu','#e8a070',6],['rings','#4f9a3a',5],['dots','#d9382b',4]]}],
+    '연어샐러드': ['salad', {top:[['slice','#ff8a65',4],['round','#d9382b',4],['dots','#f6d24a',8],['rings','#8ac45a',4]]}],
+    '브루스케타': ['bruschetta', {}],
+    '새우구이': ['fried', {shape:'shrimp', color:'#f08a4a', n:5, minD:34, top:[['dots','#fffaf0',10]]}],
+    '가리비구이': ['shellfish', {shell:'#f3d6c8', meat:'#fff3e6', cheese:'#f6c860'}],
+    '어묵꼬치': ['skewer', {colors:['#f3e3c8','#f6d8b0'], glaze:'#d9b070', rows:3, pw:24, ph:14, board:'#e8d4a0'}],
+    '소떡소떡': ['skewer', {colors:['#e8c898','#c8602a'], glaze:'#d9382b', rows:3, pw:22, ph:15, board:'#f3e6c8'}],
+    '번데기탕': ['soup', {v:'bowl', rim:'#b5693c', broth:'#d9b36a', top:[['clam','#7a4a2a',10],['rings','#4f9a3a',5],['dots','#d9382b',3]]}],
+    '해파리냉채': ['salad', {top:[['strip','#f3e6c8',18],['strip','#7cc24a',6],['round','#d9382b',2],['dots','#f6d24a',6]]}],
+    '팝콘치킨': ['fried', {color:'#d9902c', n:14, minD:16, dip:'#d9382b', top:[['round','#fffaf0',2]]}],
+    '카프레제': ['caprese', {}]
   };
+
 
   function render(name) {
     const spec = SPEC[name]; if (!spec) return '';
